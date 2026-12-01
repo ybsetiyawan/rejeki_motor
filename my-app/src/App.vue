@@ -20,18 +20,28 @@
         </v-btn>
 
         <div class="d-flex align-center rm-brand-anim">
-          <v-img
-            alt="Rejeki Motor Logo"
-            class="shrink mr-2"
-            contain
-            src="../src/assets/css/logo.png"
-            transition="scale-transition"
-            width="34"
-            height="34"
-          />
-          <span class="text-subtitle-1 font-weight-black grey--text text--darken-4">
-            REJEKI MOTOR
-          </span>
+          <!-- Animasi Logo: Cahaya Menyapu Halus + Tilt Ringan -->
+          <div class="rm-logo-sheen-wrap mr-3" aria-hidden="true">
+            <div class="rm-logo-sheen-card">
+              <v-img
+                alt="Rejeki Motor Logo"
+                class="shrink"
+                contain
+                src="../src/assets/css/logo.png"
+                transition="scale-transition"
+                width="34"
+                height="34"
+              />
+              <span class="rm-logo-shine-bar"></span>
+            </div>
+          </div>
+
+          <!-- Tulisan REJEKI MOTOR (Dipertahankan) -->
+          <div class="rm-brand-plaque">
+            <span class="rm-brand-plaque-line"></span>
+            <span class="rm-brand-plaque-text">REJEKI MOTOR</span>
+            <span class="rm-brand-plaque-line"></span>
+          </div>
         </div>
 
         <v-spacer></v-spacer>
@@ -154,64 +164,71 @@
         class="rm-clean-footer px-4"
       >
         <div class="d-flex align-center justify-space-between rm-footer-inner text-caption grey--text text--darken-2">
-          <!-- Track Animasi Motor Laki-Laki Merah + Sorot Lampu Kuning + Asap Knalpot -->
+          <!-- Track Animasi Motor Laki-Laki Merah + Teks Berita Berjalan Menempel di Belakang Motor (Dari Kanan ke Kiri) -->
           <div class="rm-moto-track d-none d-sm-block mr-3" aria-hidden="true">
             <div class="rm-road-line"></div>
 
-            <!-- Motor Laki-Laki Merah -->
+            <!-- Rangkaian Berjalan dari Kanan ke Kiri: Motor Laki-Laki Merah di Depan + Teks di Belakang -->
             <div class="rm-moto-mover rm-moto-sport">
-              <svg class="rm-moto-svg" viewBox="0 0 96 34" width="80" height="28">
-                <defs>
-                  <linearGradient id="rmYellowBeamGrad" x1="0%" y1="50%" x2="100%" y2="50%">
-                    <stop offset="0%" stop-color="#facc15" stop-opacity="0.82" />
-                    <stop offset="50%" stop-color="#eab308" stop-opacity="0.46" />
-                    <stop offset="100%" stop-color="#fef08a" stop-opacity="0.04" />
-                  </linearGradient>
-                  <radialGradient id="rmYellowBulbGlow" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
-                    <stop offset="55%" stop-color="#facc15" stop-opacity="0.55" />
-                    <stop offset="100%" stop-color="#eab308" stop-opacity="0" />
-                  </radialGradient>
-                </defs>
+              <div class="rm-moto-convoy">
+                <svg class="rm-moto-svg rm-moto-flip" viewBox="0 0 96 34" width="84" height="28">
+                  <defs>
+                    <linearGradient id="rmYellowBeamGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+                      <stop offset="0%" stop-color="#facc15" stop-opacity="0.82" />
+                      <stop offset="50%" stop-color="#eab308" stop-opacity="0.46" />
+                      <stop offset="100%" stop-color="#fef08a" stop-opacity="0.04" />
+                    </linearGradient>
+                    <radialGradient id="rmYellowBulbGlow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+                      <stop offset="55%" stop-color="#facc15" stop-opacity="0.55" />
+                      <stop offset="100%" stop-color="#eab308" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
 
-                <g class="rm-exhaust-smoke">
-                  <circle cx="20" cy="22" r="2.8" fill="#334155" class="rm-smoke-puff rm-smoke-1" />
-                  <circle cx="15" cy="20" r="3.4" fill="#475569" class="rm-smoke-puff rm-smoke-2" />
-                  <circle cx="10" cy="18" r="3.8" fill="#64748b" class="rm-smoke-puff rm-smoke-3" />
-                </g>
-
-                <g class="rm-moto-chassis">
-                  <g class="rm-wheel-spin">
-                    <circle cx="34" cy="25" r="6" fill="none" stroke="#1f2937" stroke-width="2.6" />
-                    <circle cx="34" cy="25" r="2" fill="#dc2626" />
-                    <line x1="34" y1="20.5" x2="34" y2="29.5" stroke="#64748b" stroke-width="1" />
-                    <line x1="29.5" y1="25" x2="38.5" y2="25" stroke="#64748b" stroke-width="1" />
-                  </g>
-                  <g class="rm-wheel-spin">
-                    <circle cx="68" cy="25" r="6" fill="none" stroke="#1f2937" stroke-width="2.6" />
-                    <circle cx="68" cy="25" r="2" fill="#dc2626" />
-                    <line x1="68" y1="20.5" x2="68" y2="29.5" stroke="#64748b" stroke-width="1" />
-                    <line x1="63.5" y1="25" x2="72.5" y2="25" stroke="#64748b" stroke-width="1" />
+                  <g class="rm-exhaust-smoke">
+                    <circle cx="20" cy="22" r="2.8" fill="#334155" class="rm-smoke-puff rm-smoke-1" />
+                    <circle cx="15" cy="20" r="3.4" fill="#475569" class="rm-smoke-puff rm-smoke-2" />
+                    <circle cx="10" cy="18" r="3.8" fill="#64748b" class="rm-smoke-puff rm-smoke-3" />
                   </g>
 
-                  <path d="M 24 23 L 43 23 L 45 21 L 25 21 Z" fill="#334155" />
-                  <rect x="44" y="17" width="11" height="6" rx="1.5" fill="#475569" />
-                  <path d="M 34 25 L 44 16 L 59 16 L 68 25" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" />
-                  <path d="M 33 15 Q 40 13 46 15 L 45 18 L 32 18 Z" fill="#1f2937" />
-                  <path d="M 46 14 Q 53 10 60 13 L 58 17 L 46 17 Z" fill="#dc2626" />
-                  <path d="M 30 15 L 36 15 L 33 19 L 29 17 Z" fill="#b91c1c" />
-                  <path d="M 59 16 L 58 10 L 62 9" fill="none" stroke="#1f2937" stroke-width="2" stroke-linecap="round" />
+                  <g class="rm-moto-chassis">
+                    <g class="rm-wheel-spin">
+                      <circle cx="34" cy="25" r="6" fill="none" stroke="#1f2937" stroke-width="2.6" />
+                      <circle cx="34" cy="25" r="2" fill="#dc2626" />
+                      <line x1="34" y1="20.5" x2="34" y2="29.5" stroke="#64748b" stroke-width="1" />
+                      <line x1="29.5" y1="25" x2="38.5" y2="25" stroke="#64748b" stroke-width="1" />
+                    </g>
+                    <g class="rm-wheel-spin">
+                      <circle cx="68" cy="25" r="6" fill="none" stroke="#1f2937" stroke-width="2.6" />
+                      <circle cx="68" cy="25" r="2" fill="#dc2626" />
+                      <line x1="68" y1="20.5" x2="68" y2="29.5" stroke="#64748b" stroke-width="1" />
+                      <line x1="63.5" y1="25" x2="72.5" y2="25" stroke="#64748b" stroke-width="1" />
+                    </g>
 
-                  <!-- Sorot Lampu Kuning Lebar & Jelas -->
-                  <polygon points="65,11 93,2.5 93,24.5 65,15.5" fill="url(#rmYellowBeamGrad)" />
-                  <circle cx="64.5" cy="13" r="6.5" fill="url(#rmYellowBulbGlow)" class="rm-lamp-glow" />
-                  <circle cx="64" cy="13" r="2.4" fill="#facc15" stroke="#ca8a04" stroke-width="0.9" />
+                    <path d="M 24 23 L 43 23 L 45 21 L 25 21 Z" fill="#334155" />
+                    <rect x="44" y="17" width="11" height="6" rx="1.5" fill="#475569" />
+                    <path d="M 34 25 L 44 16 L 59 16 L 68 25" fill="none" stroke="#334155" stroke-width="2" stroke-linejoin="round" />
+                    <path d="M 33 15 Q 40 13 46 15 L 45 18 L 32 18 Z" fill="#1f2937" />
+                    <path d="M 46 14 Q 53 10 60 13 L 58 17 L 46 17 Z" fill="#dc2626" />
+                    <path d="M 30 15 L 36 15 L 33 19 L 29 17 Z" fill="#b91c1c" />
+                    <path d="M 59 16 L 58 10 L 62 9" fill="none" stroke="#1f2937" stroke-width="2" stroke-linecap="round" />
 
-                  <circle cx="49" cy="6.5" r="3" fill="#dc2626" />
-                  <path d="M 45 10 Q 49 9 53 12 L 58 11" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round" />
-                  <path d="M 46 10 L 42 15 L 46 21" fill="none" stroke="#1f2937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-                </g>
-              </svg>
+                    <!-- Sorot Lampu Kuning Lebar & Jelas -->
+                    <polygon points="65,11 93,2.5 93,24.5 65,15.5" fill="url(#rmYellowBeamGrad)" />
+                    <circle cx="64.5" cy="13" r="6.5" fill="url(#rmYellowBulbGlow)" class="rm-lamp-glow" />
+                    <circle cx="64" cy="13" r="2.4" fill="#facc15" stroke="#ca8a04" stroke-width="0.9" />
+
+                    <circle cx="49" cy="6.5" r="3" fill="#dc2626" />
+                    <path d="M 45 10 Q 49 9 53 12 L 58 11" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round" />
+                    <path d="M 46 10 L 42 15 L 46 21" fill="none" stroke="#1f2937" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                  </g>
+                </svg>
+
+                <span class="rm-trail-news-tag">REJEKI MOTOR</span>
+                <span class="rm-trail-news-text">
+                  Bengkel &amp; Spare Part Motor — Servis Rutin, Ganti Oli &amp; Suku Cadang Terpercaya.
+                </span>
+              </div>
             </div>
           </div>
 
@@ -447,6 +464,102 @@ export default {
   transform: translateX(2px);
 }
 
+/* Animasi Logo: Cahaya Menyapu Halus + Tilt Ringan */
+.rm-logo-sheen-wrap {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rm-logo-sheen-card {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: rmLogoSubtleTilt 4.2s ease-in-out infinite;
+}
+
+.rm-logo-shine-bar {
+  position: absolute;
+  top: -20%;
+  left: -130%;
+  width: 55%;
+  height: 140%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.72) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-22deg);
+  pointer-events: none;
+  animation: rmLogoShineSweep 4.2s ease-in-out infinite;
+}
+
+@keyframes rmLogoSubtleTilt {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-2.5deg);
+  }
+  75% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes rmLogoShineSweep {
+  0%, 58% {
+    left: -130%;
+    opacity: 0;
+  }
+  68% {
+    opacity: 1;
+  }
+  92%, 100% {
+    left: 165%;
+    opacity: 0;
+  }
+}
+
+/* Tulisan REJEKI MOTOR (Dipertahankan) */
+.rm-brand-plaque {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  line-height: 1;
+}
+
+.rm-brand-plaque-line {
+  width: 100%;
+  height: 1.5px;
+  background: linear-gradient(90deg, #dc2626 0%, #fca5a5 100%);
+  border-radius: 999px;
+  transition: transform 0.2s ease;
+}
+
+.rm-brand-plaque-text {
+  font-size: 0.92rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #111827;
+  padding: 1px 0;
+  transition: color 0.2s ease, letter-spacing 0.2s ease;
+}
+
+.rm-brand-anim:hover .rm-brand-plaque-text {
+  color: #b91c1c;
+  letter-spacing: 0.14em;
+}
+
 .rm-greeting-anim {
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
@@ -609,6 +722,10 @@ export default {
 @media (prefers-reduced-motion: reduce) {
   .rm-btn-anim,
   .rm-brand-anim,
+  .rm-logo-sheen-card,
+  .rm-logo-shine-bar,
+  .rm-brand-plaque-line,
+  .rm-brand-plaque-text,
   .rm-greeting-anim,
   .rm-list .v-list-item,
   .rm-nav-icon,
@@ -643,7 +760,7 @@ export default {
   position: relative;
   flex: 1;
   min-width: 0;
-  height: 28px;
+  height: 30px;
   overflow: hidden;
 }
 
@@ -667,18 +784,51 @@ export default {
   inset: 0;
   width: 100%;
   height: 100%;
-  animation: rmMotoDrive 12s linear infinite;
+  animation: rmMotoDrive 26s linear infinite;
 }
 
 .rm-moto-sport {
   animation-delay: 0s;
 }
 
-.rm-moto-svg {
+/* Rangkaian Teks Berita Berjalan Menempel di Belakang Motor (Keluar dari Kanan ke Kiri) */
+.rm-moto-convoy {
   position: absolute;
-  left: -80px;
-  bottom: 0;
+  right: -520px;
+  bottom: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.rm-moto-flip {
+  transform: scaleX(-1);
+}
+
+.rm-trail-news-tag {
+  background-color: #dc2626;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: 3px;
+  line-height: 1.2;
+}
+
+.rm-trail-news-text {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1f2937;
+  line-height: 1.25;
+  margin-left: 2px;
+}
+
+.rm-moto-svg {
+  display: block;
   overflow: visible;
+  flex-shrink: 0;
 }
 
 .rm-moto-chassis {
@@ -710,7 +860,7 @@ export default {
     transform: translateX(0);
   }
   100% {
-    transform: translateX(calc(100% + 90px));
+    transform: translateX(calc(-100% - 540px));
   }
 }
 
