@@ -296,6 +296,7 @@
 <script>
 import api from '../../services/api';
 import { isUnique, toUpperCase, toUpperCaseFields, filterData } from '../../mixins/FilterMixin';
+import { notifySuccess, notifyError, notifyWarning, confirmAction } from '../../utils/swal';
 
 export default {
   name: 'SupllierView',
@@ -358,18 +359,19 @@ export default {
         })
         .catch(error => {
           console.error('Terjadi kesalahan saat memuat data supplier:', error);
+          notifyError('Gagal Memuat Data', 'Terjadi kesalahan saat memuat data supplier.' + (error.response && error.response.data && error.response.data.message ? ' ' + error.response.data.message : ''));
         });
     },
 
     addSupplier() {
       if (!this.newSupplier.nama || !this.newSupplier.no_hp || !this.newSupplier.alamat || !this.newSupplier.email) {
-        alert('Nama Supplier, No HP, Alamat, dan Email tidak boleh kosong.');
+        notifyWarning('Data Belum Lengkap', 'Ada data yang kosong, silakan isi data dengan benar.');
         return;
       }
       this.newSupplier.no_hp = this.newSupplier.no_hp.replace(/\s+/g, '');
       toUpperCaseFields(this.newSupplier, ['nama', 'no_hp', 'alamat', 'email']);
       if (!isUnique(this.suppliers, 'email', this.newSupplier.email)) {
-        alert('Email sudah ada.');
+        notifyWarning('Data Sudah Digunakan', 'Email sudah digunakan, Silahkan gunakan Email lain');
         return;
       }
       api.post('/m_supplier', this.newSupplier)
@@ -377,12 +379,12 @@ export default {
           this.suppliers.push(response.data);
           this.newSupplier = {};
           this.dialog = false;
-          alert('Data berhasil ditambahkan.');
+          notifySuccess('Data Berhasil Ditambahkan');
           this.loadSuppliers();
         })
         .catch(error => {
           console.error('Terjadi kesalahan saat menambah data:', error);
-          alert('Gagal menambah data: ' + error.message);
+          notifyError('Gagal Menambah Data', 'Terjadi kesalahan saat menambah data supplier.' + (error.response && error.response.data && error.response.data.message ? ' ' + error.response.data.message : ''));
         });
     },
 
@@ -402,7 +404,8 @@ export default {
 
     updateSupplier() {
       if (!this.newSupplier.nama) {
-        alert('Nama Supplier tidak boleh kosong.');
+
+        notifyWarning('Data Belum Lengkap', 'Nama supplier tidak boleh kosong.');
         return;
       }
       this.newSupplier.no_hp = this.newSupplier.no_hp.replace(/\s+/g, '');
@@ -415,11 +418,11 @@ export default {
           }
           this.dialog = false;
           this.loadSuppliers();
-          alert('Data berhasil diperbarui.');
+          notifySuccess('Data Berhasil Diperbarui');
         })
         .catch(error => {
           console.error('Terjadi kesalahan saat memperbarui data:', error);
-          alert('Gagal memperbarui data: ' + error.message);
+          notifyError('Gagal Memperbarui Data', 'Terjadi kesalahan saat memperbarui data supplier.' + (error.response && error.response.data && error.response.data.message ? ' ' + error.response.data.message : ''));
         });
     },
 
@@ -431,18 +434,21 @@ export default {
       }
     },
 
-    hapusSupplier(id) {
-      if (confirm('Apakah Anda yakin ingin menghapus supplier ini?')) {
+    async hapusSupplier(id) {
+      const ok = await confirmAction({
+      });
+      if (!ok) return;
         api.delete(`/m_supplier/${id}`)
           .then(() => {
             this.suppliers = this.suppliers.filter(supplier => supplier.id !== id);
+            notifySuccess('Data Berhasil Dihapus');
           })
-          .catch(error => {
-            console.error('Terjadi kesalahan saat menghapus supplier:', error);
-            alert('Gagal menghapus supplier: ' + error.message);
+          .catch(() => {
+            notifyError(
+              'Gagal Menghapus Data', 'Data supplier tidak dapat dihapus karena sudah digunakan di transaksi lain.'
+            )
           });
       }
-    },
   },
 };
 </script>

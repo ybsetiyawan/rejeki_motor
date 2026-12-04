@@ -550,6 +550,8 @@
 <script>
 import api from '../../services/api';
 import { loadCustomers, loadItems } from '../../utils/utils';
+import { notifySuccess, notifyError, notifyWarning, } from '../../utils/swal';
+
 
 export default {
   name: 'ReturCustomerFormView',
@@ -657,11 +659,16 @@ export default {
 
     addToCart() {
       if (!this.transaction.tanggal || !this.item.nama) {
-        alert('Tanggal belum diisi atau item belum dipilih');
+        notifyWarning('Tanggal belum diisi atau item belum dipilih');
+        
         return;
       }
       if (!this.item.qty || Number(this.item.qty) <= 0) {
-        alert('Qty harus lebih dari 0');
+        notifyWarning('Qty harus lebih dari 0');
+        return;
+      }
+      if (!this.transaction.idCustomer) {
+        notifyWarning('Customer belum dipilih');
         return;
       }
       if (this.formActive) {
@@ -733,11 +740,11 @@ export default {
           items: this.cart,
         };
 
-        alert('Transaksi berhasil disimpan!');
+        notifySuccess('Transaksi berhasil disimpan!');
         this.cancelTransaction();
       } catch (error) {
         console.error('Error saving transaction:', error);
-        alert('Terjadi kesalahan saat menyimpan transaksi. Silakan coba lagi.');
+        notifyError('Terjadi kesalahan saat menyimpan transaksi. Silakan coba lagi.');
       }
     },
 
@@ -814,7 +821,7 @@ export default {
       this.currentPage = 1;
       this.loadItems().then(() => {
         if (this.items.length === 0) {
-          alert('Tidak ada item yang ditemukan.');
+          notifyWarning('Tidak ada item yang ditemukan.');
         }
       });
     },

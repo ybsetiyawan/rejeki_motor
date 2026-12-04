@@ -102,7 +102,7 @@
                 icon
                 small
                 color="grey darken-2"
-                @click="hapusCustomer(customer.id)"
+                @click="deleteCustomer(customer.id)"
                 title="Hapus Customer"
               >
                 <v-icon small>mdi-delete-outline</v-icon>
@@ -284,6 +284,7 @@
 <script>
 import api from '../../services/api';
 import { isUnique, toUpperCase, toUpperCaseFields, filterData } from '../../mixins/FilterMixin';
+import { notifySuccess, notifyError, notifyWarning, confirmAction } from '../../utils/swal';
 
 export default {
   name: 'CustomerView',
@@ -351,13 +352,13 @@ export default {
 
     addCustomer() {
       if (!this.newCustomer.nama || !this.newCustomer.nopol || !this.newCustomer.alamat || !this.newCustomer.no_hp) {
-        alert('Nama Customer, Nomor Polisi, Alamat, dan No Hp tidak boleh kosong.');
+        notifyWarning('Data Belum Lengkap', 'Ada data yang kosong, silakan isi data dengan benar.');
         return;
       }
-      this.newCustomer.nopol = this.newCustomer.nopol.replace(/\s+/g, '');
+      this.newCustomer.nopol = String(this.newCustomer.nopol).replace(/\s+/g, '');
       toUpperCaseFields(this.newCustomer, ['nama', 'nopol', 'alamat']);
       if (!isUnique(this.customers, 'nopol', this.newCustomer.nopol)) {
-        alert('Nomor Polisi sudah ada.');
+        notifyWarning('Nomor Polisi Terpakai', 'Nomor polisi sudah digunakan, silakan gunakan nomor polisi lain.');
         return;
       }
       api.post('/m_customer', this.newCustomer)
@@ -365,12 +366,13 @@ export default {
           this.customers.push(response.data);
           this.newCustomer = {};
           this.dialog = false;
-          alert('Data berhasil ditambahkan.');
+          notifySuccess('Data Berhasil Ditambahkan', 'Customer baru telah berhasil ditambahkan.');
           this.loadCustomers();
         })
         .catch(error => {
           console.error('Terjadi kesalahan saat menambah customer:', error);
-          alert('Gagal menambah customer: ' + error.message);
+          const msg = error?.response?.data?.message || 'Gagal menambah customer.';
+          notifyError('Gagal Menambah Customer', msg);
         });
     },
 
@@ -388,13 +390,22 @@ export default {
       this.dialog = true;
     },
 
-    updateCustomer() {
-      if (!this.newCustomer.nama) {
-        alert('Nama Customer tidak boleh kosong.');
+   updateCustomer() {
+      if (!this.newCustomer.nama || !this.newCustomer.nopol) {
+        notifyWarning('Data Belum Lengkap', 'Nama dan nomor polisi customer tidak boleh kosong.');
         return;
       }
-      this.newCustomer.nopol = this.newCustomer.nopol.replace(/\s+/g, '');
+      this.newCustomer.nopol = String(this.newCustomer.nopol).replace(/\s+/g, '');
       toUpperCaseFields(this.newCustomer, ['nama', 'nopol', 'alamat']);
+
+      const isDuplicate = this.customers.some(
+        customer => customer.id !== this.newCustomer.id && customer.nopol === this.newCustomer.nopol
+      );
+      if (isDuplicate) {
+        notifyWarning('Nomor Polisi Terpakai', 'Nomor polisi sudah digunakan oleh customer lain.');
+        return;
+      }
+
       api.put(`/m_customer/${this.newCustomer.id}`, this.newCustomer)
         .then(response => {
           const index = this.customers.findIndex(customer => customer.id === this.newCustomer.id);
@@ -403,11 +414,12 @@ export default {
           }
           this.dialog = false;
           this.loadCustomers();
-          alert('Data berhasil diperbarui.');
+          notifySuccess('Data Berhasil Diperbarui', 'Data customer telah berhasil diperbarui.');
         })
         .catch(error => {
           console.error('Terjadi kesalahan saat memperbarui data:', error);
-          alert('Gagal memperbarui data: ' + error.message);
+          const msg = error?.response?.data?.message || 'Terjadi kesalahan saat memperbarui data customer.';
+          notifyError('Gagal Memperbarui Data', msg);
         });
     },
 
@@ -419,17 +431,22 @@ export default {
       }
     },
 
-    hapusCustomer(id) {
-      if (confirm('Apakah Anda yakin ingin menghapus customer ini?')) {
-        api.delete(`/m_customer/${id}`)
-          .then(() => {
-            this.customers = this.customers.filter(customer => customer.id !== id);
-          })
-          .catch(error => {
-            console.error('Terjadi kesalahan saat menghapus customer:', error);
-            alert('Data Customer Tidak Bisa Dihapus: ' + error.message);
-          });
-      }
+  async deleteCustomer(id) {
+       const ok = await confirmAction({
+      });
+
+      if (!ok) return;
+
+      api.delete(`/m_customer/${id}`)
+        .then(() => {
+          this.customers = this.customers.filter(customer => customer.id !== id);
+          notifySuccess('Data Dihapus', 'Data customer telah berhasil dihapus.');
+        })
+        .catch(error => {
+          console.error('Error deleting customer:', error.message);
+          const msg = error?.response?.data?.message || 'Terjadi kesalahan saat menghapus customer.';
+          notifyError('Gagal Menghapus Customer', msg);
+        });
     },
   },
 };

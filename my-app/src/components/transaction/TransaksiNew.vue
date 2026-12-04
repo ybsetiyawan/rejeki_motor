@@ -20,14 +20,8 @@
               </div>
             </div>
 
-            <v-btn
-              small
-              depressed
-              color="red darken-2"
-              class="white--text font-weight-medium text-none px-4"
-              :disabled="formActive"
-              @click="activateForm"
-            >
+            <v-btn small depressed color="red darken-2" class="white--text font-weight-medium text-none px-4"
+              :disabled="formActive" @click="activateForm">
               <v-icon left small>mdi-plus</v-icon>
               New
             </v-btn>
@@ -42,37 +36,18 @@
             <v-row dense>
               <v-col cols="12" sm="5">
                 <label class="field-label">Tanggal</label>
-                <v-text-field
-                  v-model="transaction.tanggal"
-                  type="date"
-                  outlined
-                  dense
-                  hide-details
-                  color="red darken-2"
-                  :disabled="!formActive"
-                ></v-text-field>
+                <v-text-field v-model="transaction.tanggal" type="date" outlined dense hide-details color="red darken-2"
+                  :disabled="!formActive"></v-text-field>
               </v-col>
 
               <v-col cols="12" sm="7">
                 <label class="field-label">Customer</label>
-                <v-text-field
-                  v-model="transaction.nama"
-                  placeholder="Pilih customer..."
-                  outlined
-                  dense
-                  hide-details
-                  readonly
-                  color="red darken-2"
-                  :disabled="!formActive || isCustomerSearchDisabled()"
-                  @click="!isCustomerSearchDisabled() && formActive ? openCustomerList() : null"
-                >
+                <v-text-field v-model="transaction.nama" placeholder="Pilih customer..." outlined dense hide-details
+                  readonly color="red darken-2" :disabled="!formActive || isCustomerSearchDisabled()"
+                  @click="!isCustomerSearchDisabled() && formActive ? openCustomerList() : null">
                   <template v-slot:append>
-                    <v-icon
-                      small
-                      :color="!formActive || isCustomerSearchDisabled() ? 'grey lighten-1' : 'red darken-2'"
-                      style="cursor: pointer;"
-                      @click="openCustomerList"
-                    >
+                    <v-icon small :color="!formActive || isCustomerSearchDisabled() ? 'grey lighten-1' : 'red darken-2'"
+                      style="cursor: pointer;" @click="openCustomerList">
                       mdi-magnify
                     </v-icon>
                   </template>
@@ -81,46 +56,21 @@
 
               <v-col cols="12" sm="6" class="mt-2">
                 <label class="field-label">Kode Customer</label>
-                <v-text-field
-                  v-model="transaction.kode"
-                  outlined
-                  dense
-                  hide-details
-                  disabled
-                ></v-text-field>
+                <v-text-field v-model="transaction.kode" outlined dense hide-details disabled></v-text-field>
               </v-col>
 
               <v-col cols="12" sm="6" class="mt-2">
                 <label class="field-label">Nopol</label>
-                <v-text-field
-                  v-model="transaction.nopol"
-                  outlined
-                  dense
-                  hide-details
-                  disabled
-                ></v-text-field>
+                <v-text-field v-model="transaction.nopol" outlined dense hide-details disabled></v-text-field>
               </v-col>
 
               <v-col cols="12" class="mt-2">
                 <label class="field-label">Nama Item</label>
-                <v-text-field
-                  v-model="item.nama"
-                  placeholder="Cari & pilih item..."
-                  outlined
-                  dense
-                  hide-details
-                  readonly
-                  color="red darken-2"
-                  :disabled="!formActive"
-                  @click="formActive ? openItemList() : null"
-                >
+                <v-text-field v-model="item.nama" placeholder="Cari & pilih item..." outlined dense hide-details
+                  readonly color="red darken-2" :disabled="!formActive" @click="formActive ? openItemList() : null">
                   <template v-slot:append>
-                    <v-icon
-                      small
-                      :color="!formActive ? 'grey lighten-1' : 'red darken-2'"
-                      style="cursor: pointer;"
-                      @click="openItemList"
-                    >
+                    <v-icon small :color="!formActive ? 'grey lighten-1' : 'red darken-2'" style="cursor: pointer;"
+                      @click="openItemList">
                       mdi-magnify
                     </v-icon>
                   </template>
@@ -129,77 +79,34 @@
 
               <v-col cols="6" sm="3" class="mt-2">
                 <label class="field-label">Kode Item</label>
-                <v-text-field
-                  v-model="item.kode"
-                  outlined
-                  dense
-                  hide-details
-                  disabled
-                ></v-text-field>
+                <v-text-field v-model="item.kode" outlined dense hide-details disabled></v-text-field>
               </v-col>
 
               <v-col cols="6" sm="3" class="mt-2">
                 <label class="field-label">Qty</label>
-                <v-text-field
-                  v-model.number="item.qty"
-                  type="number"
-                  min="1"
-                  :max="item.stok"
-                  outlined
-                  dense
-                  hide-details
-                  color="red darken-2"
-                  :disabled="!formActive"
-                ></v-text-field>
+                <v-text-field v-model.number="item.qty" type="number" min="1" :max="item.stok" outlined dense
+                  hide-details color="red darken-2" :disabled="!formActive"></v-text-field>
               </v-col>
 
               <v-col cols="6" sm="3" class="mt-2">
                 <label class="field-label">Stock</label>
-                <v-text-field
-                  v-model="formattedStok"
-                  type="number"
-                  outlined
-                  dense
-                  hide-details
-                  disabled
-                ></v-text-field>
+                <v-text-field v-model="formattedStok" type="number" outlined dense hide-details disabled></v-text-field>
               </v-col>
 
               <v-col cols="6" sm="3" class="mt-2">
                 <label class="field-label">Uom</label>
-                <v-text-field
-                  v-model="item.uom"
-                  outlined
-                  dense
-                  hide-details
-                  disabled
-                ></v-text-field>
+                <v-text-field v-model="item.uom" outlined dense hide-details disabled></v-text-field>
               </v-col>
 
               <v-col cols="12" class="mt-2">
                 <label class="field-label">Keterangan</label>
-                <v-text-field
-                  v-model="keterangan"
-                  placeholder="Catatan transaksi pengeluaran..."
-                  outlined
-                  dense
-                  hide-details
-                  color="red darken-2"
-                  autocomplete="off"
-                  :disabled="!formActive"
-                ></v-text-field>
+                <v-text-field v-model="keterangan" placeholder="Catatan transaksi pengeluaran..." outlined dense
+                  hide-details color="red darken-2" autocomplete="off" :disabled="!formActive"></v-text-field>
               </v-col>
 
               <v-col cols="12" class="mt-4">
-                <v-btn
-                  type="submit"
-                  block
-                  small
-                  depressed
-                  color="red darken-2"
-                  class="white--text font-weight-medium text-none py-4"
-                  :disabled="!formActive"
-                >
+                <v-btn type="submit" block small depressed color="red darken-2"
+                  class="white--text font-weight-medium text-none py-4" :disabled="!formActive">
                   <v-icon left small>mdi-cart-plus</v-icon>
                   Add to Cart
                 </v-btn>
@@ -260,38 +167,23 @@
                   <td class="font-weight-bold grey--text text--darken-4">
                     {{ rowItem.nama }}
                   </td>
-                  <td
-                    contenteditable="true"
-                    class="text-right editable-cell grey--text text--darken-2"
-                    @blur="updateModal(index, $event)"
-                  >
+                  <td contenteditable="true" class="text-right editable-cell grey--text text--darken-2"
+                    @blur="updateModal(index, $event)">
                     {{ formatHarga(rowItem.modal) }}
                   </td>
-                  <td
-                    contenteditable="true"
-                    class="text-right editable-cell font-weight-bold red--text text--darken-3"
-                    @blur="updateHpp(index, $event)"
-                  >
+                  <td contenteditable="true" class="text-right editable-cell font-weight-bold red--text text--darken-3"
+                    @blur="updateHpp(index, $event)">
                     {{ formatHarga(rowItem.hpp) }}
                   </td>
-                  <td
-                    contenteditable="true"
-                    class="text-right editable-cell font-weight-bold grey--text text--darken-4"
-                    @blur="updateQty(index, $event)"
-                  >
+                  <td contenteditable="true" class="text-right editable-cell font-weight-bold grey--text text--darken-4"
+                    @blur="updateQty(index, $event)">
                     {{ rowItem.qty }}
                   </td>
                   <td class="text-right font-weight-bold grey--text text--darken-4">
                     {{ formatHarga(Number(rowItem.qty || 0) * Number(rowItem.hpp || 0)) }}
                   </td>
                   <td class="text-center">
-                    <v-btn
-                      icon
-                      x-small
-                      color="red darken-2"
-                      @click="removeFromCart(index)"
-                      title="Hapus dari Cart"
-                    >
+                    <v-btn icon x-small color="red darken-2" @click="removeFromCart(index)" title="Hapus dari Cart">
                       <v-icon small>mdi-delete-outline</v-icon>
                     </v-btn>
                   </td>
@@ -322,24 +214,12 @@
 
         <!-- Tombol Simpan / Batal -->
         <div v-if="cart.length || formActive" class="pagination-bar px-5 py-3 d-flex justify-end">
-          <v-btn
-            v-show="formActive"
-            small
-            outlined
-            color="grey darken-2"
-            class="text-none font-weight-medium mr-2"
-            @click="cancelTransaction"
-          >
+          <v-btn v-show="formActive" small outlined color="grey darken-2" class="text-none font-weight-medium mr-2"
+            @click="cancelTransaction">
             Cancel
           </v-btn>
-          <v-btn
-            small
-            depressed
-            color="red darken-2"
-            class="white--text font-weight-medium text-none px-4"
-            :disabled="!saveReceipt || cart.length === 0"
-            @click="saveTransaction"
-          >
+          <v-btn small depressed color="red darken-2" class="white--text font-weight-medium text-none px-4"
+            :disabled="!saveReceipt || cart.length === 0" @click="saveTransaction">
             <v-icon left small>mdi-content-save-outline</v-icon>
             Save
           </v-btn>
@@ -372,43 +252,22 @@
         <div class="bengkel-stripe"></div>
 
         <v-card-text class="pa-5">
-          <v-text-field
-            v-model="searchQuery"
-            label="Cari berdasarkan kode atau nama item..."
-            outlined
-            dense
-            clearable
-            hide-details
-            color="red darken-2"
-            class="mb-3"
-            @keyup.enter="searchItems"
-            @click:clear="clearItemSearch"
-          >
+          <v-text-field v-model="searchQuery" label="Cari berdasarkan kode atau nama item..." outlined dense clearable
+            hide-details color="red darken-2" class="mb-3" @keyup.enter="searchItems" @click:clear="clearItemSearch">
             <template v-slot:append>
-              <v-btn
-                x-small
-                depressed
-                color="red darken-2"
-                class="white--text text-none px-3"
-                :disabled="!searchQuery"
-                @click="searchItems"
-              >
+              <v-btn x-small depressed color="red darken-2" class="white--text text-none px-3" :disabled="!searchQuery"
+                @click="searchItems">
                 Cari
               </v-btn>
             </template>
           </v-text-field>
 
           <v-list dense class="border-list rounded" style="max-height: 360px; overflow-y: auto;">
-            <v-list-item
-              v-for="rowItem in items"
-              :key="rowItem.id"
-              :disabled="isItemIncart(rowItem) || Number(rowItem.stok) <= 0"
-              :class="[
+            <v-list-item v-for="rowItem in items" :key="rowItem.id"
+              :disabled="isItemIncart(rowItem) || Number(rowItem.stok) <= 0" :class="[
                 'list-hover-red',
                 { 'in-cart-item': isItemIncart(rowItem) || Number(rowItem.stok) <= 0 }
-              ]"
-              @click="!(isItemIncart(rowItem) || Number(rowItem.stok) <= 0) && selectItem(rowItem)"
-            >
+              ]" @click="!(isItemIncart(rowItem) || Number(rowItem.stok) <= 0) && selectItem(rowItem)">
               <v-list-item-content>
                 <v-list-item-title class="d-flex flex-wrap align-center">
                   <span class="kode-red-pill mr-2">{{ rowItem.kode }}</span>
@@ -416,25 +275,13 @@
                     {{ rowItem.nama }}
                   </span>
 
-                  <v-chip
-                    v-if="isItemIncart(rowItem)"
-                    x-small
-                    label
-                    color="red darken-2"
-                    text-color="white"
-                    class="font-weight-bold mr-auto"
-                  >
+                  <v-chip v-if="isItemIncart(rowItem)" x-small label color="red darken-2" text-color="white"
+                    class="font-weight-bold mr-auto">
                     <v-icon x-small left>mdi-check</v-icon>
                     Di Cart
                   </v-chip>
-                  <v-chip
-                    v-else-if="Number(rowItem.stok) <= 0"
-                    x-small
-                    label
-                    color="grey lighten-2"
-                    text-color="grey darken-3"
-                    class="font-weight-bold mr-auto"
-                  >
+                  <v-chip v-else-if="Number(rowItem.stok) <= 0" x-small label color="grey lighten-2"
+                    text-color="grey darken-3" class="font-weight-bold mr-auto">
                     Habis
                   </v-chip>
                   <span v-else class="mr-auto"></span>
@@ -463,27 +310,13 @@
             </div>
 
             <div class="d-flex align-center">
-              <v-btn
-                icon
-                x-small
-                outlined
-                color="red darken-2"
-                class="mr-1 page-nav-btn"
-                :disabled="currentPage <= 1"
-                @click="goToItemPage(1)"
-                title="Halaman Pertama"
-              >
+              <v-btn icon x-small outlined color="red darken-2" class="mr-1 page-nav-btn" :disabled="currentPage <= 1"
+                @click="goToItemPage(1)" title="Halaman Pertama">
                 <v-icon x-small>mdi-chevron-double-left</v-icon>
               </v-btn>
 
-              <v-btn
-                x-small
-                outlined
-                color="red darken-2"
-                class="text-none font-weight-medium mr-1 page-step-btn"
-                :disabled="currentPage <= 1"
-                @click="goToItemPage(currentPage - 1)"
-              >
+              <v-btn x-small outlined color="red darken-2" class="text-none font-weight-medium mr-1 page-step-btn"
+                :disabled="currentPage <= 1" @click="goToItemPage(currentPage - 1)">
                 <v-icon left x-small>mdi-chevron-left</v-icon>
                 Prev
               </v-btn>
@@ -494,28 +327,14 @@
                 <span>/ {{ pageCount }}</span>
               </div>
 
-              <v-btn
-                x-small
-                outlined
-                color="red darken-2"
-                class="text-none font-weight-medium ml-1 page-step-btn"
-                :disabled="currentPage >= pageCount"
-                @click="goToItemPage(currentPage + 1)"
-              >
+              <v-btn x-small outlined color="red darken-2" class="text-none font-weight-medium ml-1 page-step-btn"
+                :disabled="currentPage >= pageCount" @click="goToItemPage(currentPage + 1)">
                 Next
                 <v-icon right x-small>mdi-chevron-right</v-icon>
               </v-btn>
 
-              <v-btn
-                icon
-                x-small
-                outlined
-                color="red darken-2"
-                class="ml-1 page-nav-btn"
-                :disabled="currentPage >= pageCount"
-                @click="goToItemPage(pageCount)"
-                title="Halaman Terakhir"
-              >
+              <v-btn icon x-small outlined color="red darken-2" class="ml-1 page-nav-btn"
+                :disabled="currentPage >= pageCount" @click="goToItemPage(pageCount)" title="Halaman Terakhir">
                 <v-icon x-small>mdi-chevron-double-right</v-icon>
               </v-btn>
             </div>
@@ -550,29 +369,18 @@
         <div class="bengkel-stripe"></div>
 
         <v-card-text class="pa-5">
-          <v-text-field
-            v-model="searchCustomerQuery"
-            label="Cari kode atau nama customer..."
-            outlined
-            dense
-            clearable
-            hide-details
-            color="red darken-2"
-            class="mb-3"
-          ></v-text-field>
+          <v-text-field v-model="searchCustomerQuery" label="Cari kode atau nama customer..." outlined dense clearable
+            hide-details color="red darken-2" class="mb-3"></v-text-field>
 
           <v-list dense class="border-list rounded" style="max-height: 320px; overflow-y: auto;">
-            <v-list-item
-              v-for="customer in filteredCustomers"
-              :key="customer.id"
-              class="list-hover-red"
-              @click="selectCustomer(customer)"
-            >
+            <v-list-item v-for="customer in filteredCustomers" :key="customer.id" class="list-hover-red"
+              @click="selectCustomer(customer)">
               <v-list-item-content>
                 <v-list-item-title class="d-flex flex-wrap align-center">
                   <span class="kode-red-pill mr-2">{{ customer.kode }}</span>
                   <span class="font-weight-bold grey--text text--darken-4 mr-2">{{ customer.nama }}</span>
-                  <v-chip v-if="customer.nopol" x-small label color="red lighten-5" text-color="red darken-3" class="font-weight-bold">
+                  <v-chip v-if="customer.nopol" x-small label color="red lighten-5" text-color="red darken-3"
+                    class="font-weight-bold">
                     {{ customer.nopol }}
                   </v-chip>
                 </v-list-item-title>
@@ -592,7 +400,9 @@
       </v-card>
     </v-dialog>
 
-    <InvoiceView v-if="showInvoice" :transaction="savedTransaction" :dialog="dialog" />
+    <InvoiceView v-if="showInvoice" :transaction="savedTransaction" :dialog.sync="dialog"
+      @close="handleCloseReceiptDoc" />
+
   </v-row>
 </template>
 
@@ -601,6 +411,8 @@ import api from '../../services/api';
 import { loadCustomers, loadItems } from '../../utils/utils';
 import InvoiceView from '../print/InvoiceView.vue';
 import { formatHarga } from '@/mixins/FilterMixin';
+import { notifySuccess, notifyError, notifyWarning, } from '../../utils/swal';
+
 
 export default {
   name: 'PengeluaranFormView',
@@ -728,7 +540,7 @@ export default {
       const newValue = Number.isNaN(parsed) ? 1 : parsed;
       const maxStok = Number(this.cart[index].stok);
       if (!Number.isNaN(maxStok) && newValue > maxStok) {
-        alert('Jumlah melebihi stok yang tersedia!');
+        notifyWarning('Jumlah melebihi stok yang tersedia!');
         event.target.innerText = this.cart[index].qty;
       } else {
         this.cart[index].qty = Math.max(1, newValue);
@@ -771,15 +583,19 @@ export default {
 
     addToCart() {
       if (!this.transaction.tanggal || !this.item.nama) {
-        alert('Tanggal belum diisi atau item belum dipilih');
+        notifyWarning('Tanggal belum diisi atau item belum dipilih')
         return;
       }
       if (!this.item.qty || Number(this.item.qty) <= 0) {
-        alert('Qty harus lebih dari 0');
+        notifyWarning('Qty harus lebih dari 0');
+        return;
+      }
+      if (!this.transaction.idCustomer) {
+        notifyWarning('Customer belum dipilih');
         return;
       }
       if (this.item.stok !== '' && Number(this.item.qty) > Number(this.item.stok)) {
-        alert('Qty melebihi stok tersedia');
+        notifyWarning('Qty melebihi stok tersedia');
         return;
       }
       if (this.formActive) {
@@ -862,12 +678,18 @@ export default {
         this.showInvoice = true;
         this.dialog = true;
 
-        alert('Transaksi berhasil disimpan!');
+        notifySuccess('Transaksi berhasil disimpan!');
         this.cancelTransaction();
+        this.loadItems();
       } catch (error) {
         console.error('Error saving transaction:', error);
-        alert('Terjadi kesalahan saat menyimpan transaksi. Silakan coba lagi.');
+        notifyError('Terjadi kesalahan saat menyimpan transaksi. Silakan coba lagi.');
       }
+    },
+    handleCloseReceiptDoc() {
+      this.dialog = false;
+      this.showInvoice = false;
+      this.savedTransaction = null;
     },
 
     cancelTransaction() {
@@ -945,7 +767,7 @@ export default {
       this.currentPage = 1;
       this.loadItems().then(() => {
         if (this.items.length === 0) {
-          alert('Tidak ada item yang ditemukan.');
+          notifyWarning('Tidak ada item yang ditemukan.');
         }
       });
     },

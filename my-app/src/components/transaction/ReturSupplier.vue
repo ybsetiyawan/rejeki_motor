@@ -546,7 +546,12 @@
       </v-card>
     </v-dialog>
 
-    <ReturDocView v-if="showReturDoc" :receipt="submitReceiptData" :dialog="dialog" />
+     <ReturDocView
+  v-if="showReturDoc"
+  :receipt="submitReceiptData"
+  :dialog.sync="dialog"
+  @close="handleCloseReceiptDoc"
+/>
   </v-row>
 </template>
 
@@ -554,6 +559,8 @@
 import api from '../../services/api';
 import { loadItems, loadSuppliers } from '../../utils/utils';
 import ReturDocView from '../print/ReturDocView.vue';
+import { notifySuccess, notifyError, notifyWarning, } from '../../utils/swal';
+
 
 export default {
   name: 'ReturSupplierFormView',
@@ -659,15 +666,19 @@ export default {
 
     addToCart() {
       if (!this.receipt.tanggal || !this.receipt.itemName) {
-        alert('Tanggal belum diisi atau item belum dipilih');
+        notifyWarning('Tanggal belum diisi atau item belum dipilih');
         return;
       }
       if (!this.receipt.quantity || Number(this.receipt.quantity) <= 0) {
-        alert('Qty harus lebih dari 0');
+        notifyError('Qty harus lebih dari 0');
+        return;
+      }
+      if (!this.receipt.supplier) {
+        notifyWarning('Supplier belum dipilih');
         return;
       }
       if (this.receipt.stok !== '' && Number(this.receipt.quantity) > Number(this.receipt.stok)) {
-        alert('Qty retur melebihi stok tersedia');
+        notifyError('Qty retur melebihi stok tersedia');
         return;
       }
       if (this.formActive) {
@@ -734,7 +745,7 @@ export default {
         this.noRetur = response.data.no_retur;
         this.kodeRetur = this.noRetur;
 
-        alert('Data berhasil disimpan');
+        notifySuccess('Data berhasil disimpan');
         this.submitReceiptData = {
           kodeRetur: this.noRetur,
           kodeSupplier: this.receipt.kodeSupplier,
@@ -749,10 +760,17 @@ export default {
         this.showReturDoc = true;
         this.dialog = true;
         this.cancelReceipt();
+        this.loadItems();
+        
       } catch (error) {
         console.error(error);
-        alert('Gagal menyimpan data retur supplier.');
+        notifyError('Gagal menyimpan data retur supplier.');
       }
+    },
+    handleCloseReceiptDoc() {
+      this.dialog = false;
+      this.showReceiptDoc = false;
+      this.submitReceiptData = {};
     },
 
     cancelReceipt() {
@@ -824,7 +842,7 @@ export default {
       this.currentPage = 1;
       this.loadItems().then(() => {
         if (this.items.length === 0) {
-          alert('Tidak ada item yang ditemukan.');
+          notifyWarning('Tidak ada item yang ditemukan.');
         }
       });
     },

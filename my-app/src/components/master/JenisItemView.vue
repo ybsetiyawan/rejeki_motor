@@ -252,6 +252,7 @@
 <script>
 import api from '../../services/api';
 import { isUnique, toUpperCaseFields, toUpperCase, filterData } from '../../mixins/FilterMixin';
+import { notifySuccess, notifyError, notifyWarning, confirmAction } from '../../utils/swal';
 
 export default {
   name: 'JenisItemView',
@@ -319,13 +320,13 @@ export default {
 
     addJenisItem() {
       if (!this.newJenisItem.kode || !this.newJenisItem.nama) {
-        alert('Kode dan Nama Jenis Item tidak boleh kosong');
+        notifyWarning('Data Belum Lengkap', 'Ada data yang kosong, silakan isi data dengan benar.');
         return;
       }
       this.newJenisItem.kode = this.newJenisItem.kode.toUpperCase();
       this.newJenisItem.nama = this.newJenisItem.nama.toUpperCase();
       if (!isUnique(this.jeniss, 'kode', this.newJenisItem.kode) || !isUnique(this.jeniss, 'nama', this.newJenisItem.nama)) {
-        alert('Kode Jenis Item atau nama sudah digunakan, Silahkan gunakan Kode lain');
+        notifyWarning('Data Sudah Digunakan', 'Kode Jenis Item atau nama sudah digunakan, Silahkan gunakan Kode lain');
         return;
       }
       api.post('/m_jenis_item', this.newJenisItem)
@@ -333,12 +334,12 @@ export default {
           this.jeniss.push(response.data);
           this.newJenisItem = {};
           this.dialog = false;
-          alert('Data berhasil ditambahkan.');
+          notifySuccess('Data Berhasil Ditambahkan', 'Jenis item baru telah berhasil ditambahkan.');
           this.loadJenisItem();
         })
         .catch(error => {
           console.error('Error adding jenis item:', error);
-          alert('Terjadi kesalahan saat menambah jenis item.');
+          notifyError('Gagal Menambah Jenis Item', 'Terjadi kesalahan saat menambah jenis item.');
         });
     },
 
@@ -358,13 +359,13 @@ export default {
 
     updateJenisItem() {
       if (!this.newJenisItem.kode || !this.newJenisItem.nama) {
-        alert('Kode dan Nama Jenis Item tidak boleh kosong');
+        notifyWarning('Data Belum Lengkap', 'Kode dan Nama Jenis Item tidak boleh kosong');
         return;
       }
       const current = this.jeniss.find(jenis => jenis.id === this.newJenisItem.id);
       if (this.isEditing && current && this.newJenisItem.kode !== current.kode) {
         if (!isUnique(this.jeniss, 'kode', this.newJenisItem.kode)) {
-          alert('Kode Jenis Item Sudah digunakan');
+          notifyWarning('Data Sudah Digunakan', 'Kode Jenis Item sudah digunakan, Silahkan gunakan Kode lain  ');
           return;
         }
       }
@@ -377,10 +378,10 @@ export default {
           }
           this.dialog = false;
           this.loadJenisItem();
-          alert('Data berhasil diperbarui.');
+          notifySuccess('Data Berhasil Diperbarui', 'Data jenis item telah berhasil diperbarui.');
         })
         .catch(error => {
-          alert('Gagal memperbarui data: ' + (error.response && error.response.data ? error.response.data.message : error.message));
+          notifyError('Gagal Memperbarui Data', 'Terjadi kesalahan saat memperbarui data jenis item.', error);
         });
     },
 
@@ -396,19 +397,20 @@ export default {
       return !this.jeniss.some(jenis => jenis.kode === kode);
     },
 
-    deleteJenisItem(id) {
-      if (confirm('Apakah Anda yakin ingin menghapus jenis item ini?')) {
+    async deleteJenisItem(id) {
+
+      const ok = await confirmAction({
+      });
+      if (!ok) return;
         api.delete('/m_jenis_item/' + id)
           .then(() => {
             this.loadJenisItem();
-            alert('Data berhasil dihapus.');
+            notifySuccess('Data Berhasil Dihapus', 'Data jenis item telah berhasil dihapus.');
           })
           .catch(error => {
-            alert(error.response && error.response.data ? error.response.data.message : error.message);
-            console.error('Error deleting jenis item:', error);
+            notifyError('Gagal Menghapus Data', 'Terjadi kesalahan saat menghapus data jenis item.' + (error.response && error.response.data && error.response.data.message ? ' ' + error.response.data.message : ''));
           });
       }
-    },
   },
 };
 </script>

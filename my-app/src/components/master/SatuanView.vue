@@ -239,6 +239,8 @@
 <script>
 import api from '../../services/api';
 import { isUnique, toUpperCase, toUpperCaseFields } from '../../mixins/FilterMixin';
+import { notifySuccess, notifyError, notifyWarning, confirmAction } from '../../utils/swal';
+
 
 export default {
   name: 'SatuanView',
@@ -312,12 +314,12 @@ export default {
 
     addSatuan() {
       if (!this.newSatuan.nama) {
-        alert('Nama satuan tidak boleh kosong.');
+        notifyWarning('Data Belum Lengkap', 'Ada data yang kosong, silakan isi data dengan benar.');
         return;
       }
       toUpperCaseFields(this.newSatuan, ['nama']);
       if (!isUnique(this.satuans, 'nama', this.newSatuan.nama)) {
-        alert('Nama satuan sudah ada.');
+        notifyWarning('Data Sudah Digunakan', 'Nama satuan sudah digunakan, Silahkan gunakan Nama lain');
         return;
       }
       api.post('/m_satuan', this.newSatuan)
@@ -325,12 +327,11 @@ export default {
           this.satuans.push(response.data);
           this.newSatuan = {};
           this.dialog = false;
-          alert('Data berhasil ditambahkan.');
+          notifySuccess('Data Berhasil Ditambahkan');
           this.loadSatuans();
         })
         .catch(error => {
-          console.error('Terjadi kesalahan saat menambah satuan:', error);
-          alert('Gagal menambah satuan: ' + error.message);
+          notifyError('Gagal Menambah Satuan', 'Terjadi kesalahan saat menambah satuan.', error);
         });
     },
 
@@ -350,13 +351,13 @@ export default {
 
     updateSatuan() {
       if (!this.newSatuan.nama) {
-        alert('Nama satuan tidak boleh kosong.');
+        notifyWarning('Data Belum Lengkap', 'Ada data yang kosong, silakan isi data dengan benar');
         return;
       }
       toUpperCaseFields(this.newSatuan, ['nama']);
       const current = this.satuans.find(satuan => satuan.id === this.newSatuan.id);
       if ((!current || current.nama !== this.newSatuan.nama) && !isUnique(this.satuans, 'nama', this.newSatuan.nama)) {
-        alert('Nama satuan sudah ada.');
+        notifyWarning('Data Sudah Digunakan', 'Nama satuan sudah digunakan, Silahkan gunakan Nama lain');
         return;
       }
       api.put(`/m_satuan/${this.newSatuan.id}`, this.newSatuan)
@@ -367,11 +368,10 @@ export default {
           }
           this.dialog = false;
           this.loadSatuans();
-          alert('Data berhasil diperbarui.');
+          notifySuccess('Data Berhasil Diperbarui');
         })
         .catch(error => {
-          console.error('Terjadi kesalahan saat memperbarui data:', error);
-          alert('Gagal memperbarui data: ' + error.message);
+          notifyError('Gagal Memperbarui Data', 'Terjadi kesalahan saat memperbarui data satuan.', error);
         });
     },
 
@@ -383,17 +383,17 @@ export default {
       }
     },
 
-    hapusSatuan(id) {
-      if (confirm('Apakah Anda yakin ingin menghapus satuan ini?')) {
+   async hapusSatuan(id) {
+       const ok = await confirmAction({
+      });
+      if (!ok) return;
         api.delete(`/m_satuan/${id}`)
           .then(() => {
             this.satuans = this.satuans.filter(satuan => satuan.id !== id);
-          })
+            notifySuccess('Data Berhasil Dihapus');})
           .catch(error => {
-            console.error('Terjadi kesalahan saat menghapus satuan:', error);
-            alert(error.response && error.response.data ? error.response.data.message : error.message);
+            notifyError('Gagal Menghapus Data', 'Terjadi kesalahan saat menghapus data .' + ( error.response.data.message));
           });
-      }
     },
   },
 };

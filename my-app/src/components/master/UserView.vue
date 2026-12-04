@@ -287,9 +287,11 @@
   </v-card>
 </template>
 
+
 <script>
 import api from '../../services/api';
 import { maskedPassword, isUnique, toUpperCase, toUpperCaseFields } from '../../mixins/FilterMixin';
+import { notifySuccess, notifyError, notifyWarning, confirmAction } from '../../utils/swal';
 
 export default {
   name: 'UserView',
@@ -364,6 +366,7 @@ export default {
         })
         .catch(error => {
           console.error('Error loading users:', error);
+          notifyError('Gagal Memuat Data', 'Daftar user tidak dapat dimuat.');
         });
     },
 
@@ -377,11 +380,11 @@ export default {
 
     addUser() {
       if (!this.newUser.pegawai || !this.newUser.username || !this.newUser.password) {
-        alert('Ada data yang kosong, Silahkan isi data dengan benar');
+        notifyWarning('Data Belum Lengkap', 'Ada data yang kosong, silakan isi data dengan benar.');
         return;
       }
       if (!isUnique(this.users, 'username', this.newUser.username)) {
-        alert('Username sudah digunakan, Silahkan gunakan Username lain');
+        notifyWarning('Username Terpakai', 'Username sudah digunakan, silakan gunakan username lain.');
         return;
       }
       toUpperCaseFields(this.newUser, ['pegawai']);
@@ -393,15 +396,18 @@ export default {
         id_role: this.newUser.id_role,
       })
         .then(response => {
-          this.users.push(response.data);
+          if (response.data && response.data.user_id) {
+            this.users.push(response.data);
+          }
           this.newUser = {};
           this.dialog = false;
-          alert('Data berhasil ditambahkan');
+          notifySuccess('Data berhasil ditambahkan');
           this.loadUsers();
         })
         .catch(error => {
           console.error('Error adding user:', error);
-          alert('Terjadi kesalahan saat menambah user.');
+          const msg = error?.response?.data?.message || 'Terjadi kesalahan saat menambah user.';
+          notifyError('Gagal Menambah User', msg);
         });
     },
 
@@ -435,17 +441,18 @@ export default {
       api.put(`/m_user/${this.newUser.user_id}`, payload)
         .then(response => {
           const index = this.users.findIndex(user => user.user_id === this.newUser.user_id);
-          if (index !== -1) {
+          if (index !== -1 && response.data && response.data.user_id) {
             this.users.splice(index, 1, response.data);
           }
           this.newUser = {};
           this.dialog = false;
-          alert('Data berhasil diperbarui');
+          notifySuccess('Data berhasil diperbarui');
           this.loadUsers();
         })
         .catch(error => {
           console.error('Error updating user:', error);
-          alert('Terjadi kesalahan saat memperbarui user.');
+          const msg = error?.response?.data?.message || 'Terjadi kesalahan saat memperbarui user.';
+          notifyError('Gagal Memperbarui User', msg);
         });
     },
 
@@ -456,7 +463,7 @@ export default {
         (!this.isEditing && !this.newUser.password) ||
         !this.newUser.id_role
       ) {
-        alert('Ada data yang kosong, Silahkan isi data dengan benar');
+        notifyWarning('Data Belum Lengkap', 'Ada data yang kosong, silakan isi data dengan benar.');
         return;
       }
       if (this.isEditing) {
@@ -466,17 +473,22 @@ export default {
       }
     },
 
-    deleteUser(user_id) {
-      if (confirm('Apakah Anda yakin ingin menghapus user ini?')) {
-        api.delete(`/m_user/${user_id}`)
-          .then(() => {
-            this.users = this.users.filter(user => user.user_id !== user_id);
-          })
-          .catch(error => {
-            console.error('Error deleting user:', error.message);
-            alert('Terjadi kesalahan saat menghapus user.');
-          });
-      }
+    async deleteUser(user_id) {
+      const ok = await confirmAction({
+      });
+
+      if (!ok) return;
+
+      api.delete(`/m_user/${user_id}`)
+        .then(() => {
+          this.users = this.users.filter(user => user.user_id !== user_id);
+          notifySuccess('User berhasil dihapus');
+        })
+        .catch(error => {
+          console.error('Error deleting user:', error.message);
+          const msg = error?.response?.data?.message || 'Terjadi kesalahan saat menghapus user.';
+          notifyError('Gagal Menghapus User', msg);
+        });
     },
 
     isKodeUnique(username) {

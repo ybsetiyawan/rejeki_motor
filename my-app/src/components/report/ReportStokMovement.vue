@@ -56,7 +56,7 @@
 
       <!-- Filter Item, Jenis Mutasi, Tanggal & Tombol Tampilkan -->
       <v-row dense align="center">
-        <v-col cols="12" sm="6" md="4">
+        <v-col cols="12" sm="6" md="3">
           <v-autocomplete
             v-model="selectedItemId"
             :items="itemOptions"
@@ -85,10 +85,11 @@
             dense
             hide-details
             background-color="white"
+            @change="onFilterParamChange"
           ></v-select>
         </v-col>
 
-        <v-col cols="12" sm="4" md="2">
+        <v-col cols="6" sm="4" md="2">
           <v-text-field
             v-model="dateFrom"
             type="date"
@@ -98,11 +99,11 @@
             dense
             hide-details
             background-color="white"
-            @change="onFilterParamChange"
+            @change="onDateInputChange"
           ></v-text-field>
         </v-col>
 
-        <v-col cols="12" sm="4" md="2">
+        <v-col cols="6" sm="4" md="2">
           <v-text-field
             v-model="dateTo"
             type="date"
@@ -112,16 +113,44 @@
             dense
             hide-details
             background-color="white"
-            @change="onFilterParamChange"
+            @change="onDateInputChange"
           ></v-text-field>
         </v-col>
 
-        <v-col cols="12" sm="4" md="2" class="d-flex align-center">
+        <v-col cols="12" sm="4" md="3" class="d-flex flex-wrap align-center">
+          <v-btn
+            x-small
+            depressed
+            :color="activePreset === 'today' ? 'red darken-2' : 'grey lighten-3'"
+            :class="activePreset === 'today' ? 'white--text mr-1' : 'grey--text text--darken-3 mr-1'"
+            @click="applyDatePreset('today')"
+          >
+            Hari Ini
+          </v-btn>
+          <v-btn
+            x-small
+            depressed
+            :color="activePreset === '7days' ? 'red darken-2' : 'grey lighten-3'"
+            :class="activePreset === '7days' ? 'white--text mr-1' : 'grey--text text--darken-3 mr-1'"
+            @click="applyDatePreset('7days')"
+          >
+            7 Hari
+          </v-btn>
+          <v-btn
+            x-small
+            depressed
+            :color="activePreset === 'month' ? 'red darken-2' : 'grey lighten-3'"
+            :class="activePreset === 'month' ? 'white--text mr-2' : 'grey--text text--darken-3 mr-2'"
+            @click="applyDatePreset('month')"
+          >
+            Bulan Ini
+          </v-btn>
+
           <v-btn
             small
             depressed
             color="red darken-2"
-            class="white--text font-weight-medium text-none px-4 mr-2"
+            class="white--text font-weight-medium text-none px-3 mr-1"
             :loading="loading"
             :disabled="!canFetchMovements"
             @click="applyFilter"
@@ -162,6 +191,34 @@
           ></v-text-field>
         </v-col>
       </v-row>
+
+      <!-- Ringkasan Saldo Awal, Masuk, Keluar & Saldo Akhir Periode -->
+      <v-row dense class="mt-3" v-if="hasSearchedItem && selectedItemId">
+        <v-col cols="6" sm="3">
+          <div class="periode-box">
+            <span class="periode-label">SALDO AWAL</span>
+            <strong class="periode-val grey--text text--darken-4">{{ formatQty(summarySaldoAwal) }}</strong>
+          </div>
+        </v-col>
+        <v-col cols="6" sm="3">
+          <div class="periode-box">
+            <span class="periode-label">TOTAL MASUK</span>
+            <strong class="periode-val green--text text--darken-3">+{{ formatQty(summaryTotalMasuk) }}</strong>
+          </div>
+        </v-col>
+        <v-col cols="6" sm="3">
+          <div class="periode-box">
+            <span class="periode-label">TOTAL KELUAR</span>
+            <strong class="periode-val red--text text--darken-3">-{{ formatQty(summaryTotalKeluar) }}</strong>
+          </div>
+        </v-col>
+        <v-col cols="6" sm="3">
+          <div class="periode-box periode-box--akhir">
+            <span class="periode-label red--text text--darken-3">SALDO AKHIR</span>
+            <strong class="periode-val red--text text--darken-4">{{ formatQty(summarySaldoAkhir) }}</strong>
+          </div>
+        </v-col>
+      </v-row>
     </div>
 
     <div class="bengkel-stripe"></div>
@@ -183,6 +240,18 @@
           </tr>
         </thead>
         <tbody>
+          <!-- Baris Saldo Awal Periode -->
+          <tr v-if="hasSearchedItem && selectedItemId && summarySaldoAwal !== null" class="saldo-banner-row">
+            <td colspan="6" class="font-weight-bold grey--text text--darken-3">
+              SALDO AWAL PERIODE ({{ formatDate(dateFrom) }})
+            </td>
+            <td class="text-right grey--text">-</td>
+            <td class="text-right grey--text">-</td>
+            <td class="text-right font-weight-bold grey--text text--darken-4">
+              {{ formatQty(summarySaldoAwal) }}
+            </td>
+          </tr>
+
           <tr
             v-for="(row, idx) in movements"
             :key="`${row.jenis_mutasi}-${row.no_dokumen}-${row.id_item}-${idx}`"
@@ -223,9 +292,25 @@
                 <strong>Dari Tanggal</strong> tidak boleh lebih besar dari <strong>Sampai Tanggal</strong>.
               </div>
               <div v-else-if="!selectedItemId || !dateFrom || !dateTo || !hasSearchedItem">
-                Pilih/cari <strong>Item</strong> dan isi <strong>Dari Tanggal</strong> serta <strong>Sampai Tanggal</strong>, lalu klik <strong>Tampilkan</strong>.
+                Pilih/cari <strong>Item</strong> dan isi <strong>Dari Tanggal</strong> serta <strong>Sampai Tanggal</strong> (atau klik preset tanggal), lalu klik <strong>Tampilkan</strong>.
               </div>
               <div v-else>Tidak ada data pergerakan stok pada rentang tanggal yang dipilih.</div>
+            </td>
+          </tr>
+
+          <!-- Baris Saldo Akhir Periode -->
+          <tr v-if="hasSearchedItem && selectedItemId && summarySaldoAkhir !== null" class="saldo-banner-row saldo-banner-row--akhir">
+            <td colspan="6" class="font-weight-bold red--text text--darken-3">
+              SALDO AKHIR PERIODE ({{ formatDate(dateTo) }})
+            </td>
+            <td class="text-right font-weight-bold green--text text--darken-3">
+              {{ summaryTotalMasuk > 0 ? `+${formatQty(summaryTotalMasuk)}` : '-' }}
+            </td>
+            <td class="text-right font-weight-bold red--text text--darken-3">
+              {{ summaryTotalKeluar > 0 ? `-${formatQty(summaryTotalKeluar)}` : '-' }}
+            </td>
+            <td class="text-right font-weight-bold red--text text--darken-4">
+              {{ formatQty(summarySaldoAkhir) }}
             </td>
           </tr>
         </tbody>
@@ -305,6 +390,13 @@ import { loadItems } from '../../utils/utils';
 import api from '../../services/api';
 import * as XLSX from 'xlsx';
 
+function formatIsoLocal(dateObj) {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const d = String(dateObj.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export default {
   name: 'ReportStockMovementView',
   data() {
@@ -321,9 +413,14 @@ export default {
       ],
       dateFrom: '',
       dateTo: '',
+      activePreset: null,
       search: '',
       movements: [],
       totalItems: 0,
+      summarySaldoAwal: null,
+      summarySaldoAkhir: null,
+      summaryTotalMasuk: 0,
+      summaryTotalKeluar: 0,
       hasSearchedItem: false,
       loading: false,
       errorMessage: '',
@@ -418,15 +515,53 @@ export default {
       }
     },
 
+    resetSummary() {
+      this.summarySaldoAwal = null;
+      this.summarySaldoAkhir = null;
+      this.summaryTotalMasuk = 0;
+      this.summaryTotalKeluar = 0;
+    },
+
     onFilterParamChange() {
       this.movements = [];
       this.totalItems = 0;
+      this.resetSummary();
       this.hasSearchedItem = false;
       this.currentPage = 1;
       if (!this.isDateOrderValid) {
         this.errorMessage = 'Dari Tanggal tidak boleh lebih besar dari Sampai Tanggal.';
       } else {
         this.errorMessage = '';
+      }
+    },
+
+    onDateInputChange() {
+      this.activePreset = null;
+      this.onFilterParamChange();
+    },
+
+    applyDatePreset(preset) {
+      const now = new Date();
+      const todayStr = formatIsoLocal(now);
+      this.activePreset = preset;
+
+      if (preset === 'today') {
+        this.dateFrom = todayStr;
+        this.dateTo = todayStr;
+      } else if (preset === '7days') {
+        const start = new Date(now);
+        start.setDate(now.getDate() - 6);
+        this.dateFrom = formatIsoLocal(start);
+        this.dateTo = todayStr;
+      } else if (preset === 'month') {
+        const startMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+        this.dateFrom = formatIsoLocal(startMonth);
+        this.dateTo = todayStr;
+      }
+
+      this.onFilterParamChange();
+      if (this.selectedItemId && this.canFetchMovements) {
+        this.applyFilter();
       }
     },
 
@@ -482,12 +617,31 @@ export default {
       this.jenisMutasi = 'ALL';
       this.dateFrom = '';
       this.dateTo = '';
+      this.activePreset = null;
       this.search = '';
       this.movements = [];
       this.totalItems = 0;
+      this.resetSummary();
       this.hasSearchedItem = false;
       this.errorMessage = '';
       this.currentPage = 1;
+    },
+
+    computeSaldoAkhirFallback(rows) {
+      if (Array.isArray(rows) && rows.length > 0) {
+        const last = rows[rows.length - 1];
+        if (last && last.sisa_stok !== undefined && last.sisa_stok !== null) {
+          return Number(last.sisa_stok);
+        }
+      }
+      if (this.summarySaldoAwal !== null) {
+        return (
+          Number(this.summarySaldoAwal) +
+          Number(this.summaryTotalMasuk || 0) -
+          Number(this.summaryTotalKeluar || 0)
+        );
+      }
+      return null;
     },
 
     async fetchMovements() {
@@ -521,6 +675,24 @@ export default {
           raw && !Array.isArray(raw) && raw.total !== undefined
             ? Number(raw.total) || 0
             : rows.length;
+
+        this.summaryTotalMasuk =
+          raw && !Array.isArray(raw) && raw.total_masuk !== undefined
+            ? Number(raw.total_masuk) || 0
+            : 0;
+        this.summaryTotalKeluar =
+          raw && !Array.isArray(raw) && raw.total_keluar !== undefined
+            ? Number(raw.total_keluar) || 0
+            : 0;
+        this.summarySaldoAwal =
+          raw && !Array.isArray(raw) && raw.saldo_awal !== undefined && raw.saldo_awal !== null
+            ? Number(raw.saldo_awal)
+            : null;
+        this.summarySaldoAkhir =
+          raw && !Array.isArray(raw) && raw.saldo_akhir !== undefined && raw.saldo_akhir !== null
+            ? Number(raw.saldo_akhir)
+            : this.computeSaldoAkhirFallback(rows);
+
         this.hasSearchedItem = true;
       } catch (err) {
         console.error('Error fetch /report_stockmovement:', err);
@@ -530,10 +702,16 @@ export default {
           'Gagal mengambil data pergerakan stok.';
         this.movements = [];
         this.totalItems = 0;
+        this.resetSummary();
         this.hasSearchedItem = false;
       } finally {
         this.loading = false;
       }
+    },
+
+    formatQty(val) {
+      if (val === null || val === undefined || Number.isNaN(Number(val))) return '-';
+      return Number(val).toLocaleString('id-ID');
     },
 
     formatDate(date) {
@@ -592,11 +770,20 @@ export default {
 
         const itemInfo = this.getSelectedItemInfo();
         const periodeText = `${this.formatDate(this.dateFrom)} s/d ${this.formatDate(this.dateTo)}`;
+        const saldoAwalVal =
+          res && res.data && res.data.saldo_awal !== undefined && res.data.saldo_awal !== null
+            ? Number(res.data.saldo_awal)
+            : this.summarySaldoAwal;
+        const saldoAkhirVal =
+          res && res.data && res.data.saldo_akhir !== undefined && res.data.saldo_akhir !== null
+            ? Number(res.data.saldo_akhir)
+            : this.summarySaldoAkhir;
 
         const metaRows = [
           ['KARTU PERGERAKAN STOK (STOCK MOVEMENT)', '', '', '', '', '', '', '', ''],
           ['Kode Item', itemInfo.kode, '', 'Periode', periodeText, '', '', '', ''],
           ['Nama Item', itemInfo.nama, '', 'Jenis Mutasi', this.formatJenisLabel(this.jenisMutasi), '', '', '', ''],
+          ['Saldo Awal', saldoAwalVal !== null ? saldoAwalVal : '-', '', 'Saldo Akhir', saldoAkhirVal !== null ? saldoAkhirVal : '-', '', '', '', ''],
           ['', '', '', '', '', '', '', '', ''],
           [
             'Tanggal',
@@ -623,7 +810,22 @@ export default {
           Number(r.sisa_stok) || 0,
         ]);
 
-        const ws = XLSX.utils.aoa_to_sheet([...metaRows, ...detailRows]);
+        const footerRows = [];
+        if (saldoAkhirVal !== null) {
+          footerRows.push([
+            'SALDO AKHIR PERIODE',
+            '',
+            '',
+            '',
+            '',
+            '',
+            Number(this.summaryTotalMasuk) || 0,
+            Number(this.summaryTotalKeluar) || 0,
+            Number(saldoAkhirVal) || 0,
+          ]);
+        }
+
+        const ws = XLSX.utils.aoa_to_sheet([...metaRows, ...detailRows, ...footerRows]);
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'KartuStok');
 
@@ -657,6 +859,45 @@ export default {
 .bengkel-stripe {
   height: 3px;
   background: linear-gradient(90deg, #c62828 0%, #ef5350 60%, #ffcdd2 100%);
+}
+
+.periode-box {
+  background-color: #ffffff;
+  border: 1px solid #f1dcdc;
+  border-radius: 7px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.periode-box--akhir {
+  background-color: #fff5f5;
+  border-color: #fecaca;
+}
+
+.periode-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #6b7280;
+}
+
+.periode-val {
+  font-size: 13px;
+}
+
+.saldo-banner-row td {
+  background-color: #f9fafb !important;
+  font-size: 12px !important;
+  border-top: 1px solid #e5e7eb !important;
+  border-bottom: 1px solid #e5e7eb !important;
+}
+
+.saldo-banner-row--akhir td {
+  background-color: #fff5f5 !important;
+  border-top: 1px solid #fecaca !important;
+  border-bottom: 1px solid #fecaca !important;
 }
 
 .table-scroll-wrapper ::v-deep .v-data-table__wrapper {

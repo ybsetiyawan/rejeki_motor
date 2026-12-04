@@ -6,6 +6,7 @@
     @click:outside="closeDialog"
     @keydown.esc.prevent="closeDialog"
   >
+  
     <v-card class="faktur-dialog-card rounded-lg">
       <!-- Top Bar -->
       <v-toolbar
@@ -192,6 +193,7 @@ export default {
   data() {
     return {
       internalDialog: true,
+      wasFullscreenBeforePrint: false,
     };
   },
   watch: {
@@ -237,16 +239,56 @@ export default {
       });
     },
     formatHarga,
-    closeDialog() {
+   async closeDialog() {
+      const shouldRestore = this.wasFullscreenBeforePrint;
+      this.wasFullscreenBeforePrint = false;
       this.internalDialog = false;
       this.$emit('input', false);
       this.$emit('update:dialog', false);
       this.$emit('close');
-      window.location.reload();
+
+      if (shouldRestore) {
+        const fsEl =
+          document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          document.mozFullScreenElement ||
+          document.msFullscreenElement;
+        if (!fsEl) {
+          const el = document.documentElement;
+          const requestMethod =
+            el.requestFullscreen ||
+            el.webkitRequestFullscreen ||
+            el.mozRequestFullScreen ||
+            el.msRequestFullscreen;
+          if (requestMethod) {
+            await requestMethod.call(el).catch(() => {});
+          }
+        }
+      }
     },
-    printInvoice() {
+    async printInvoice() {
       const contentEl = this.$refs.invoiceContent;
       if (!contentEl) return;
+
+      const fsEl =
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.mozFullScreenElement ||
+        document.msFullscreenElement;
+
+      this.wasFullscreenBeforePrint = Boolean(fsEl);
+
+      // Keluar sebentar dari fullscreen agar print preview browser tampil penuh
+      if (fsEl) {
+        const exitMethod =
+          document.exitFullscreen ||
+          document.webkitExitFullscreen ||
+          document.mozCancelFullScreen ||
+          document.msExitFullscreen;
+        if (exitMethod) {
+          await exitMethod.call(document).catch(() => {});
+        }
+      }
 
       const printStyle = `
         @page {
@@ -421,10 +463,10 @@ export default {
 
       const iframe = document.createElement('iframe');
       iframe.style.position = 'fixed';
-      iframe.style.right = '0';
-      iframe.style.bottom = '0';
-      iframe.style.width = '0';
-      iframe.style.height = '0';
+      iframe.style.top = '0';
+      iframe.style.left = '-10000px';
+      iframe.style.width = '900px';
+      iframe.style.height = '1200px';
       iframe.style.border = '0';
       document.body.appendChild(iframe);
 
@@ -444,15 +486,15 @@ export default {
       `);
       doc.close();
 
-      iframe.contentWindow.focus();
       setTimeout(() => {
+        iframe.contentWindow.focus();
         iframe.contentWindow.print();
         setTimeout(() => {
           if (iframe.parentNode) {
             iframe.parentNode.removeChild(iframe);
           }
         }, 1000);
-      }, 200);
+      }, 250);
     },
   },
 };

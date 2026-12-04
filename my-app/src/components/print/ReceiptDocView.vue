@@ -1,10 +1,11 @@
 <template>
+  <!-- Pada tag <v-dialog> dan tombol close di ReceiptDocView.vue: -->
   <v-dialog
     v-model="internalDialog"
     max-width="820px"
     content-class="bpb-dialog-content"
-    @click:outside="closeAndReload"
-    @keydown.esc.prevent="closeAndReload"
+    @click:outside="closeDialog"
+    @keydown.esc.prevent="closeDialog"
   >
     <v-card class="bpb-dialog-card rounded-lg">
       <!-- Top Bar -->
@@ -43,8 +44,8 @@
           small
           color="grey darken-2"
           aria-label="Tutup dialog"
-          title="Tutup & Refresh (Esc)"
-          @click="closeAndReload"
+          title="Tutup (Esc)"
+          @click="closeDialog"
         >
           <v-icon>mdi-close</v-icon>
         </v-btn>
@@ -187,6 +188,7 @@ export default {
   data() {
     return {
       internalDialog: true,
+      wasFullscreenBeforePrint: false,
     };
   },
   computed: {
@@ -231,15 +233,28 @@ export default {
       if ((event.key === 'Escape' || event.keyCode === 27) && this.internalDialog) {
         event.preventDefault();
         event.stopPropagation();
-        this.closeAndReload();
+        this.closeDialog();
       }
     },
-    closeAndReload() {
+    
+    async closeDialog() {
+      if (
+        this.wasFullscreenBeforePrint &&
+        !document.fullscreenElement &&
+        !document.webkitFullscreenElement
+      ) {
+        const el = document.documentElement;
+        if (el.requestFullscreen) {
+          await el.requestFullscreen().catch(() => {});
+        } else if (el.webkitRequestFullscreen) {
+          await el.webkitRequestFullscreen().catch(() => {});
+        }
+      }
+      this.wasFullscreenBeforePrint = false;
       this.internalDialog = false;
       this.$emit('input', false);
       this.$emit('update:dialog', false);
       this.$emit('close');
-      window.location.reload();
     },
     printBpb() {
       const contentEl = this.$refs.bpbContent;

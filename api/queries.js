@@ -2,7 +2,10 @@ const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '.env') });
 
 const pgqueri = require('./pqqueri');
-const Pool = require('pg').Pool;
+const { Pool } = require('pg');
+const bcrypt = require('bcrypt');
+const { signToken, setAuthCookie, clearAuthCookie } = require('./middleware/auth');
+
 const pool = new Pool({
     user: process.env.DB_USER,
     host: process.env.DB_HOST,
@@ -10,249 +13,258 @@ const pool = new Pool({
     password: process.env.DB_PASSWORD,
     port: Number(process.env.DB_PORT) || 5432,
 });
-const bcrypt = require('bcrypt');
-const { signToken, setAuthCookie, clearAuthCookie } = require('./middleware/auth');
 
-//m_customer
+// m_customer
 const get_m_customer = (request, response) => {
     pool.query('SELECT * FROM m_customer ORDER BY id ASC', (err, result) => {
-        if(err)
-        {
-            console.log(err);
-            response.status(500).json({message: 'Internal Server Error'});
+        if (err) {
+            console.error(err);
+            return response.status(500).json({ message: 'Internal Server Error' });
         }
-        response.status(200).json(result.rows);
+        return response.status(200).json(result.rows);
     });
-}
+};
 
 const add_m_customer = (request, response) => {
-    const {nama, nopol, alamat, no_hp} = request.body;
-    pool.query('INSERT INTO m_customer (nama, nopol, alamat, no_hp) VALUES ($1, $2, $3, $4)', [nama, nopol, alamat, no_hp], (err, result) => {
-        if(err)
-        {
-            console.log(err);
-            response.status(500).json({message: 'Internal Server Error'});
+    const { nama, nopol, alamat, no_hp } = request.body;
+    pool.query(
+        'INSERT INTO m_customer (nama, nopol, alamat, no_hp) VALUES ($1, $2, $3, $4)',
+        [nama, nopol, alamat, no_hp],
+        (err) => {
+            if (err) {
+                console.error(err);
+                return response.status(500).json({ message: 'Internal Server Error' });
+            }
+            return response.status(201).json({ message: 'Data berhasil ditambahkan' });
         }
-        response.status(201).json({message: 'Data berhasil ditambahkan'});
-    });
-}
+    );
+};
 
 const update_m_customer = (request, response) => {
     const id = request.params.id;
-    const {nama, nopol, alamat, no_hp} = request.body;
-    pool.query('UPDATE m_customer SET nama = $1, nopol = $2, alamat = $3, no_hp = $4 WHERE id = $5', [nama, nopol, alamat, no_hp, id], (err, result) => {
-        if(err)
-        {
-            console.log(err);
-            response.status(500).json({message: 'Internal Server Error'});
+    const { nama, nopol, alamat, no_hp } = request.body;
+    pool.query(
+        'UPDATE m_customer SET nama = $1, nopol = $2, alamat = $3, no_hp = $4 WHERE id = $5',
+        [nama, nopol, alamat, no_hp, id],
+        (err) => {
+            if (err) {
+                console.error(err);
+                return response.status(500).json({ message: 'Internal Server Error' });
+            }
+            return response.status(200).json({ message: 'Data berhasil diubah' });
         }
-        response.status(200).json({message: 'Data berhasil diubah'});
-    });
-}
+    );
+};
 
 const delete_m_customer = (request, response) => {
     const id = request.params.id;
-    pool.query('DELETE FROM m_customer WHERE id = $1', [id], (err, result) => {
+    pool.query('DELETE FROM m_customer WHERE id = $1', [id], (err) => {
         if (err) {
-            console.log(err.message);
-            response.status(500).json({ message: 'Internal Server Error' });
-        } else {
-            response.status(200).json({ message: 'Data berhasil dihapus' });
+            console.error(err.message);
+            return response.status(500).json({ message: 'Internal Server Error' });
         }
+        return response.status(200).json({ message: 'Data berhasil dihapus' });
     });
-}
+};
 
-//m_supplier
+// m_supplier
 const get_m_supplier = (request, response) => {
     pool.query('SELECT * FROM m_supplier ORDER BY id ASC', (err, result) => {
-        if(err)
-        {
-            console.log(err);
-            response.status(500).json({message: 'Internal Server Error'});
+        if (err) {
+            console.error(err);
+            return response.status(500).json({ message: 'Internal Server Error' });
         }
-        response.status(200).json(result.rows);
+        return response.status(200).json(result.rows);
     });
-}
+};
 
 const add_m_supplier = (request, response) => {
-    const {nama, kode, alamat, no_hp, email} = request.body;
-    pool.query('INSERT INTO m_supplier (nama, kode, no_hp, alamat, email) VALUES ($1, $2, $3, $4, $5)', [nama, kode, no_hp, alamat, email], (err, result) => {
-        if(err)
-        {
-            console.log(err);
-            response.status(500).json({message: 'Internal Server Error'});
+    const { nama, kode, alamat, no_hp, email } = request.body;
+    pool.query(
+        'INSERT INTO m_supplier (nama, kode, no_hp, alamat, email) VALUES ($1, $2, $3, $4, $5)',
+        [nama, kode, no_hp, alamat, email],
+        (err) => {
+            if (err) {
+                console.error(err);
+                return response.status(500).json({ message: 'Internal Server Error' });
+            }
+            return response.status(201).json({ message: 'Data berhasil ditambahkan' });
         }
-        response.status(201).json({message: 'Data berhasil ditambahkan'});
-    });
-}
-
+    );
+};
 
 const update_m_supplier = (request, response) => {
     const id = request.params.id;
-    const {nama, kode, alamat, no_hp, email} = request.body;
-    pool.query('UPDATE m_supplier SET nama = $1, kode = $2, alamat = $3, no_hp = $4, email = $5 WHERE id = $6', [nama, kode, alamat, no_hp, email, id], (err, result) => {
-        if(err)
-        {
-            console.log(err);
-            response.status(500).json({message: 'Internal Server Error'});
+    const { nama, kode, alamat, no_hp, email } = request.body;
+    pool.query(
+        'UPDATE m_supplier SET nama = $1, kode = $2, alamat = $3, no_hp = $4, email = $5 WHERE id = $6',
+        [nama, kode, alamat, no_hp, email, id],
+        (err) => {
+            if (err) {
+                console.error(err);
+                return response.status(500).json({ message: 'Internal Server Error' });
+            }
+            return response.status(200).json({ message: 'Data berhasil diubah' });
         }
-        response.status(200).json({message: 'Data berhasil diubah'});
-    });
-}
+    );
+};
 
 const delete_m_supplier = (request, response) => {
     const id = request.params.id;
-    pool.query('DELETE FROM m_supplier WHERE id = $1', [id], (err, result) => {
+    pool.query('DELETE FROM m_supplier WHERE id = $1', [id], (err) => {
         if (err) {
-            console.log(err.message);
-            response.status(500).json({ message: 'Internal Server Error' });
-        } else {
-            response.status(200).json({ message: 'Data berhasil dihapus' });
+            console.error(err.message);
+            return response.status(500).json({ message: 'Internal Server Error' });
         }
+        return response.status(200).json({ message: 'Data berhasil dihapus' });
     });
-}
+};
 
 // m_satuan
-const get_m_satuan = (request, response) =>{
-    pool.query('SELECT * FROM m_satuan ORDER BY id ASC', (err, result) =>{
-        if(err)
-        {
-            console.log(err);
-            response.status(500).json({message: 'Internal Server Error'});
+const get_m_satuan = (request, response) => {
+    pool.query('SELECT * FROM m_satuan ORDER BY id ASC', (err, result) => {
+        if (err) {
+            console.error(err);
+            return response.status(500).json({ message: 'Internal Server Error' });
         }
-        response.status(200).json(result.rows);
+        return response.status(200).json(result.rows);
     });
 };
 
 const create_m_satuan = (request, response) => {
-    const nama = request.body.nama;
-    pool.query('INSERT INTO m_satuan (nama) VALUES ($1)', [nama], (err, result) => {
+    const { nama } = request.body;
+    pool.query('INSERT INTO m_satuan (nama) VALUES ($1)', [nama], (err) => {
         if (err) {
-            console.log(err);
-            response.status(500).json({message: 'Internal Server Error'});
+            console.error(err);
+            return response.status(500).json({ message: 'Internal Server Error' });
         }
-        response.status(201).json({message: 'Data berhasil ditambahkan'});
+        return response.status(201).json({ message: 'Data berhasil ditambahkan' });
     });
 };
 
 const update_m_satuan = (request, response) => {
     const id = request.params.id;
-    const nama = request.body.nama;
-    pool.query('UPDATE m_satuan SET nama = $1 WHERE id = $2', [nama, id], (err, result) => {
+    const { nama } = request.body;
+    pool.query('UPDATE m_satuan SET nama = $1 WHERE id = $2', [nama, id], (err) => {
         if (err) {
-            console.log(err);
-            response.status(500).json({message: 'Internal Server Error'});
+            console.error(err);
+            return response.status(500).json({ message: 'Internal Server Error' });
         }
-        response.status(200).json({message: 'Data berhasil diubah'});
+        return response.status(200).json({ message: 'Data berhasil diubah' });
     });
 };
 
 const delete_m_satuan = (request, response) => {
     const id = request.params.id;
 
-    // cek apakah ada id lain yang terkait di m_satuan
     pool.query('SELECT COUNT(*) FROM m_item WHERE id_satuan = $1', [id], (err, result) => {
         if (err) {
-            console.log(err.message);
+            console.error(err.message);
             return response.status(500).json({ message: 'Internal Server Error' });
         }
 
         const count = parseInt(result.rows[0].count, 10);
         if (count > 0) {
-            return response.status(400).json({ message: 'Tidak dapat menghapus data,\nAda item yang terkait dengan satuan ini' });
+            return response.status(400).json({
+                message: 'Tidak dapat menghapus data,\nAda item yang terkait dengan satuan ini',
+            });
         }
 
-        // jika tidak ada item yang terkait, lanjutkan dengan penghapusan
-        pool.query('DELETE FROM m_satuan WHERE id = $1', [id], (err, result) => {
-        if (err) {
-            console.log(err.message);
-            response.status(500).json({ message: 'Internal Server Error' });
-        } else {
-            response.status(200).json({ message: 'Data berhasil dihapus' });
-        }
+        pool.query('DELETE FROM m_satuan WHERE id = $1', [id], (deleteErr) => {
+            if (deleteErr) {
+                console.error(deleteErr.message);
+                return response.status(500).json({ message: 'Internal Server Error' });
+            }
+            return response.status(200).json({ message: 'Data berhasil dihapus' });
         });
     });
 };
 
-//m_jenis_item
-const get_m_jenis_item = (request, response) =>{
-    pool.query('SELECT * FROM m_jenis_item ORDER BY nama ASC', (err, result) =>{
-        if(err)
-        {
-            console.log(err);
-            response.status(500).json({message: 'Internal Server Error'});
+// m_jenis_item
+const get_m_jenis_item = (request, response) => {
+    pool.query('SELECT * FROM m_jenis_item ORDER BY nama ASC', (err, result) => {
+        if (err) {
+            console.error(err);
+            return response.status(500).json({ message: 'Internal Server Error' });
         }
-        response.status(200).json(result.rows);
+        return response.status(200).json(result.rows);
     });
 };
 
 const create_m_jenis_item = (request, response) => {
-    const kode = request.body.kode
-    const nama = request.body.nama;
-    pool.query('INSERT INTO m_jenis_item (kode,nama) VALUES ($1,$2)', [kode,nama], (err, result) => {
-        response.status(201).json({message: 'Data berhasil ditambahkan'});
+    const { kode, nama } = request.body;
+    pool.query('INSERT INTO m_jenis_item (kode, nama) VALUES ($1, $2)', [kode, nama], (err) => {
+        if (err) {
+            console.error(err);
+            return response.status(500).json({ message: 'Internal Server Error' });
+        }
+        return response.status(201).json({ message: 'Data berhasil ditambahkan' });
     });
 };
 
 const update_m_jenis_item = (request, response) => {
     const id = request.params.id;
-    const kode = request.body.kode;
-    const nama = request.body.nama;
+    const { kode, nama } = request.body;
 
-    // Cek apakah ada item yang menggunakan id_jenis_item ini
     pool.query('SELECT COUNT(*) FROM m_item WHERE id_jenis_item = $1', [id], (err, result) => {
         if (err) {
-            console.log(err.message);
+            console.error(err.message);
             return response.status(500).json({ message: 'Internal Server Error' });
         }
 
         const count = parseInt(result.rows[0].count, 10);
         if (count > 0) {
-            return response.status(400).json({ message: 'Tidak dapat mengubah, ada item yang terkait dengan jenis item ini' });
+            return response.status(400).json({
+                message: 'Tidak dapat mengubah, ada item yang terkait dengan jenis item ini',
+            });
         }
 
-        // Jika tidak ada item yang terkait, lanjutkan dengan pembaruan
-        pool.query('UPDATE m_jenis_item SET kode = $1, nama = $2 WHERE id = $3', [kode, nama, id], (err, result) => {
-            if (err) {
-                console.log(err.message);
-                return response.status(500).json({ message: 'Internal Server Error' });
+        pool.query(
+            'UPDATE m_jenis_item SET kode = $1, nama = $2 WHERE id = $3',
+            [kode, nama, id],
+            (updateErr) => {
+                if (updateErr) {
+                    console.error(updateErr.message);
+                    return response.status(500).json({ message: 'Internal Server Error' });
+                }
+                return response.status(200).json({ message: 'Data berhasil diubah' });
             }
-            response.status(200).json({ message: 'Data berhasil diubah' });
-        });
+        );
     });
 };
 
 const delete_m_jenis_item = (request, response) => {
     const id = request.params.id;
 
-    // Cek apakah ada item yang menggunakan id_jenis_item ini
     pool.query('SELECT COUNT(*) FROM m_item WHERE id_jenis_item = $1', [id], (err, result) => {
         if (err) {
-            console.log(err.message);
+            console.error(err.message);
             return response.status(500).json({ message: 'Internal Server Error' });
         }
 
         const count = parseInt(result.rows[0].count, 10);
         if (count > 0) {
-            return response.status(400).json({ message: 'Tidak dapat menghapus data ,\nAda item yang terkait dengan jenis item ini' });
+            return response.status(400).json({
+                message: 'Tidak dapat menghapus data ,\nAda item yang terkait dengan jenis item ini',
+            });
         }
 
-        // Jika tidak ada item yang terkait, lanjutkan dengan penghapusan
-        pool.query('DELETE FROM m_jenis_item WHERE id = $1', [id], (err, result) => {
-            if (err) {
-                console.log(err.message);
+        pool.query('DELETE FROM m_jenis_item WHERE id = $1', [id], (deleteErr) => {
+            if (deleteErr) {
+                console.error(deleteErr.message);
                 return response.status(500).json({ message: 'Internal Server Error' });
             }
-            response.status(200).json({ message: 'Data berhasil dihapus' });
+            return response.status(200).json({ message: 'Data berhasil dihapus' });
         });
     });
 };
-const get_all_item = (request, response) => {
-    const page = parseInt(request.query.page) || 1;
-    const pageSize = parseInt(request.query.pageSize) || 10;
-    const search = request.query.search || ''; // Ambil filter dari query
 
-    // Hitung total item berdasarkan filter
+// m_item
+const get_all_item = (request, response) => {
+    const page = parseInt(request.query.page, 10) || 1;
+    const pageSize = parseInt(request.query.pageSize, 10) || 10;
+    const search = request.query.search || '';
+
     const countQuery = `
         SELECT COUNT(*) AS total 
         FROM m_item
@@ -260,14 +272,14 @@ const get_all_item = (request, response) => {
         JOIN m_satuan ON m_item.id_satuan = m_satuan.id
         WHERE m_item.kode ILIKE $1 OR m_item.nama ILIKE $1
     `;
+
     pool.query(countQuery, [`%${search}%`], (err, countResult) => {
         if (err) {
             return response.status(500).json({ error: err.message });
         }
 
-        const totalItems = parseInt(countResult.rows[0].total);
+        const totalItems = parseInt(countResult.rows[0].total, 10);
 
-        // Ambil item sesuai halaman dan filter
         const query = `
             SELECT m_item.*, m_jenis_item.nama AS jenis_item_nama, m_satuan.nama AS satuan_nama
             FROM m_item
@@ -278,12 +290,13 @@ const get_all_item = (request, response) => {
             LIMIT $2 OFFSET $3
         `;
         const offset = (page - 1) * pageSize;
-        pool.query(query, [`%${search}%`, pageSize, offset], (err, result) => {
-            if (err) {
-                return response.status(500).json({ error: err.message });
+
+        pool.query(query, [`%${search}%`, pageSize, offset], (queryErr, result) => {
+            if (queryErr) {
+                return response.status(500).json({ error: queryErr.message });
             }
 
-            response.status(200).json({
+            return response.status(200).json({
                 items: result.rows,
                 total: totalItems,
             });
@@ -291,199 +304,188 @@ const get_all_item = (request, response) => {
     });
 };
 
-
-
 const get_item_min5 = (request, response) => {
     pool.query(pgqueri.get_item_min5, (err, result) => {
-        response.status(200).json(result.rows);
-    });
-};
-
-
-
-// const add_m_item = (request, response) => {
-//     const kode = request.body.kode;
-//     const nama = request.body.nama;
-//     const id_satuan = request.body.id_satuan;
-//     const id_jenis_item = request.body.id_jenis_item;
-//     const hpp = request.body.hpp;
-//     const stok = request.body.stok;
-//     const modal = request.body.modal;
-//     pool.query('INSERT INTO m_item (kode, nama, hpp, stok, id_satuan, id_jenis_item, modal) VALUES ($1,$2,$3,$4,$5,$6,$7)', [kode, nama, hpp, stok,id_satuan, id_jenis_item, modal], (err, result) => {
-//         response.status(201).json({message: 'Data berhasil ditambahkan'});
-//     });
-// }
-
-const add_m_item = (request, response) => {
-    // Query untuk mengambil kode terakhir dari database
-    pool.query('SELECT MAX(CAST(kode AS INTEGER)) AS kodeTerakhir FROM m_item', (err, result) => {
         if (err) {
-            return response.status(500).json({ message: 'Error in retrieving data' });
-        }
-
-        let kodeTerakhir = result.rows[0]?.kodeterakhir || '1000'; // Nilai default jika tidak ada data
-        let newKode = (parseInt(kodeTerakhir, 10) + 1).toString().padStart(4, '0'); // Tambahkan +1 dan format dengan 4 digit
-
-        const { nama, id_satuan, id_jenis_item, hpp, stok, modal } = request.body;
-        pool.query('INSERT INTO m_item (kode, nama, hpp, stok, id_satuan, id_jenis_item, modal) VALUES ($1,$2,$3,$4,$5,$6,$7)', 
-        [newKode, nama, hpp, stok, id_satuan, id_jenis_item, modal], (err, result) => {
-            if (err) {
-                return response.status(500).json({ message: 'Error in inserting data' });
-            }
-            response.status(201).json({ message: 'Data berhasil ditambahkan' });
-        });
-    });
-}
-
-
-
-
-const update_m_item = (request, response) => {
-    const id = request.params.id;
-    const kode = request.body.kode;
-    const nama = request.body.nama;
-    const id_satuan = request.body.id_satuan;
-    const id_jenis_item = request.body.id_jenis_item;
-    const hpp = request.body.hpp;
-    const stok = request.body.stok;
-    const modal = request.body.modal
-    pool.query('UPDATE m_item SET kode = $1, nama = $2, id_satuan = $3, id_jenis_item = $4, hpp = $5, stok = $6, modal = $7 WHERE id = $8', [kode,nama,id_satuan,id_jenis_item,hpp,stok,modal,id], (err, result) => {
-        response.status(200).json({message: 'Data berhasil diubah'});
-    });
-}
-
-const delete_m_item = (request, response) => {
-    const id = request.params.id;
-    pool.query('DELETE FROM m_item WHERE id = $1', [id], (err, result) => {
-        if (err) {
-            console.log(err.message);
-            response.status(500).json({ message: 'Internal Server Error' });
-        } else {
-            response.status(200).json({ message: 'Data berhasil dihapus' });
-        }
-    });
-}
-
-//m_user
-const get_m_user = (request, response) => {
-    pool.query(pgqueri.get_all_user, (err, result) => {
-        if (err) {
-            console.error("Error fetching users:", err);
+            console.error(err);
             return response.status(500).json({ message: 'Internal Server Error' });
         }
         return response.status(200).json(result.rows);
     });
-}
+};
+
+const add_m_item = (request, response) => {
+    pool.query('SELECT MAX(CAST(kode AS INTEGER)) AS kode_terakhir FROM m_item', (err, result) => {
+        if (err) {
+            return response.status(500).json({ message: 'Error in retrieving data' });
+        }
+
+        const kodeTerakhir = result.rows[0]?.kode_terakhir || '1000';
+        const newKode = (parseInt(kodeTerakhir, 10) + 1).toString().padStart(4, '0');
+
+        const { nama, id_satuan, id_jenis_item, hpp, stok, modal } = request.body;
+        pool.query(
+            'INSERT INTO m_item (kode, nama, hpp, stok, id_satuan, id_jenis_item, modal) VALUES ($1,$2,$3,$4,$5,$6,$7)',
+            [newKode, nama, hpp, stok, id_satuan, id_jenis_item, modal],
+            (insertErr) => {
+                if (insertErr) {
+                    return response.status(500).json({ message: 'Error in inserting data' });
+                }
+                return response.status(201).json({ message: 'Data berhasil ditambahkan' });
+            }
+        );
+    });
+};
+
+const update_m_item = (request, response) => {
+    const id = request.params.id;
+    const { kode, nama, id_satuan, id_jenis_item, hpp, stok, modal } = request.body;
+    pool.query(
+        'UPDATE m_item SET kode = $1, nama = $2, id_satuan = $3, id_jenis_item = $4, hpp = $5, stok = $6, modal = $7 WHERE id = $8',
+        [kode, nama, id_satuan, id_jenis_item, hpp, stok, modal, id],
+        (err) => {
+            if (err) {
+                console.error(err);
+                return response.status(500).json({ message: 'Internal Server Error' });
+            }
+            return response.status(200).json({ message: 'Data berhasil diubah' });
+        }
+    );
+};
+
+const delete_m_item = (request, response) => {
+    const id = request.params.id;
+    pool.query('DELETE FROM m_item WHERE id = $1', [id], (err) => {
+        if (err) {
+            console.error(err.message);
+            return response.status(500).json({ message: 'Internal Server Error' });
+        }
+        return response.status(200).json({ message: 'Data berhasil dihapus' });
+    });
+};
+
+// m_user
+const get_m_user = (request, response) => {
+    pool.query(pgqueri.get_all_user, (err, result) => {
+        if (err) {
+            console.error('Error fetching users:', err);
+            return response.status(500).json({ message: 'Internal Server Error' });
+        }
+        return response.status(200).json(result.rows);
+    });
+};
 
 const add_m_user = (request, response) => {
-    const pegawai = request.body.pegawai;
-    const username = request.body.username;
-    const password = request.body.password;
-    const id_role = request.body.id_role;
+    const { pegawai, username, password, id_role } = request.body;
 
     if (!pegawai || !username || !password || !id_role) {
         return response.status(400).json({ message: 'Data user belum lengkap' });
     }
 
-    // Generate salt untuk bcrypt (semakin tinggi saltRounds, semakin aman, tapi semakin lambat)
-    const saltRounds = 10; // Nilai yang direkomendasikan
+    const saltRounds = 10;
 
     bcrypt.hash(password, saltRounds, (err, hash) => {
         if (err) {
-            console.error("Error hashing password:", err);
-            return response.status(500).json({ message: 'Gagal mengenkripsi password' }); // Handle error
+            console.error('Error hashing password:', err);
+            return response.status(500).json({ message: 'Gagal mengenkripsi password' });
         }
 
-        // Gunakan hash yang sudah dienkripsi untuk disimpan di database
-        pool.query('INSERT INTO m_user (pegawai, username, password, id_role) VALUES ($1, $2, $3, $4)', [pegawai, username, hash, id_role], (err, result) => {
-            if (err) {
-                console.error("Error inserting data:", err);
-                return response.status(500).json({ message: 'Gagal menambahkan data user' }); // Handle error
+        pool.query(
+            'INSERT INTO m_user (pegawai, username, password, id_role) VALUES ($1, $2, $3, $4)',
+            [pegawai, username, hash, id_role],
+            (insertErr) => {
+                if (insertErr) {
+                    console.error('Error inserting data:', insertErr);
+                    return response.status(500).json({ message: 'Gagal menambahkan data user' });
+                }
+                return response.status(201).json({ message: 'Data berhasil ditambahkan' });
             }
-            response.status(201).json({ message: 'Data berhasil ditambahkan' });
-        });
+        );
     });
 };
 
 const update_m_user = (request, response) => {
     const id = request.params.id;
-    const pegawai = request.body.pegawai;
-    const username = request.body.username;
-    const password = request.body.password;
-    const id_role = request.body.id_role;
+    const { pegawai, username, password, id_role } = request.body;
 
     if (!password || String(password).trim() === '') {
-        pool.query('UPDATE m_user SET pegawai = $1, username = $2, id_role = $3 WHERE id = $4', [pegawai, username, id_role, id], (err, result) => {
-            if (err) {
-                console.error("Error updating data:", err);
-                return response.status(500).json({ message: 'Gagal update data user' });
+        pool.query(
+            'UPDATE m_user SET pegawai = $1, username = $2, id_role = $3 WHERE id = $4',
+            [pegawai, username, id_role, id],
+            (err) => {
+                if (err) {
+                    console.error('Error updating data:', err);
+                    return response.status(500).json({ message: 'Gagal update data user' });
+                }
+                return response.status(200).json({ message: 'Data berhasil diupdate' });
             }
-            return response.status(200).json({ message: 'Data berhasil diupdate' });
-        });
+        );
         return;
     }
 
-    const saltRounds = 10; // Nilai yang direkomendasikan
+    const saltRounds = 10;
 
     bcrypt.hash(password, saltRounds, (err, hash) => {
         if (err) {
-            console.error("Error hashing password:", err);
-            return response.status(500).json({ message: 'Gagal mengenkripsi password' }); // Handle error
+            console.error('Error hashing password:', err);
+            return response.status(500).json({ message: 'Gagal mengenkripsi password' });
         }
 
-        pool.query('UPDATE m_user SET pegawai = $1, username = $2, password = $3, id_role = $4 WHERE id = $5', [pegawai, username, hash, id_role, id], (err, result) => {
-            if (err) {
-                console.error("Error updating data:", err);
-                return response.status(500).json({ message: 'Gagal update data user' }); // Handle error
+        pool.query(
+            'UPDATE m_user SET pegawai = $1, username = $2, password = $3, id_role = $4 WHERE id = $5',
+            [pegawai, username, hash, id_role, id],
+            (updateErr) => {
+                if (updateErr) {
+                    console.error('Error updating data:', updateErr);
+                    return response.status(500).json({ message: 'Gagal update data user' });
+                }
+                return response.status(200).json({ message: 'Data berhasil diupdate' });
             }
-            return response.status(200).json({ message: 'Data berhasil diupdate' });
-        });
+        );
     });
-}
+};
 
 const delete_m_user = (request, response) => {
     const id = request.params.id;
-    pool.query('DELETE FROM m_user WHERE id = $1', [id], (err, result) => {
+    pool.query('DELETE FROM m_user WHERE id = $1', [id], (err) => {
         if (err) {
-            console.log(err.message);
-            response.status(500).json({ message: 'Internal Server Error' });
-        } else {
-            response.status(200).json({ message: 'Data berhasil dihapus' });
+            console.error(err.message);
+            return response.status(500).json({ message: 'Internal Server Error' });
         }
+        return response.status(200).json({ message: 'Data berhasil dihapus' });
     });
-}
+};
 
-//m_role
+// m_role
 const get_m_role = (request, response) => {
     pool.query('SELECT * FROM role ORDER BY id ASC', (err, result) => {
         if (err) {
-            console.error("Error fetching roles:", err);
+            console.error('Error fetching roles:', err);
             return response.status(500).json({ message: 'Internal Server Error' });
         }
         return response.status(200).json(result.rows);
     });
-}
+};
 
 const add_m_role = (request, response) => {
-    const {kode, nama} = request.body;
-    pool.query('INSERT INTO role (kode, nama) VALUES ($1, $2)', [kode, nama], (err, result) => {
-        if(err){
-            console.log(err);
-            return response.status(500).json({message: 'Internal Server Error'});
+    const { kode, nama } = request.body;
+    pool.query('INSERT INTO role (kode, nama) VALUES ($1, $2)', [kode, nama], (err) => {
+        if (err) {
+            console.error(err);
+            return response.status(500).json({ message: 'Internal Server Error' });
         }
-        return response.status(201).json({message: 'Data berhasil ditambahkan'});
+        return response.status(201).json({ message: 'Data berhasil ditambahkan' });
     });
-}
+};
 
-//login
+// login & logout
 const login = (request, response) => {
-    const username = request.body.username;
-    const password = request.body.password;
+    const { username, password } = request.body;
 
     if (!username || !password) {
         return response.status(400).json({
             status: 'error',
-            message: 'Username dan password wajib diisi'
+            message: 'Username dan password wajib diisi',
         });
     }
 
@@ -496,22 +498,22 @@ const login = (request, response) => {
 
     pool.query(queryLogin, [username], (err, result) => {
         if (err) {
-            console.error("Error querying user:", err);
+            console.error('Error querying user:', err);
             return response.status(500).json({
                 status: 'error',
-                message: 'Terjadi kesalahan saat login'
+                message: 'Terjadi kesalahan saat login',
             });
         }
 
         if (result.rows.length === 1) {
             const user = result.rows[0];
 
-            bcrypt.compare(password, user.password, (err, res) => {
-                if (err) {
-                    console.error("Error comparing passwords:", err);
+            bcrypt.compare(password, user.password, (compareErr, res) => {
+                if (compareErr) {
+                    console.error('Error comparing passwords:', compareErr);
                     return response.status(500).json({
                         status: 'error',
-                        message: 'Terjadi kesalahan saat login'
+                        message: 'Terjadi kesalahan saat login',
                     });
                 }
 
@@ -532,17 +534,17 @@ const login = (request, response) => {
                         message: 'Login berhasil',
                         data: userData,
                     });
-                } else {
-                    return response.status(401).json({
-                        status: 'error',
-                        message: 'Username atau password salah'
-                    });
                 }
+
+                return response.status(401).json({
+                    status: 'error',
+                    message: 'Username atau password salah',
+                });
             });
         } else {
             return response.status(401).json({
                 status: 'error',
-                message: 'Username atau password salah'
+                message: 'Username atau password salah',
             });
         }
     });
@@ -555,290 +557,292 @@ const logout = (request, response) => {
         message: 'Logout berhasil',
     });
 };
+
 // transaksi penjualan
 const save_transaksi = async (req, res) => {
+    const client = await pool.connect();
     try {
         const { tanggal, id_customer, keterangan, detail } = req.body;
 
-        // Check if detail is defined and is an array
-        if (!Array.isArray(detail)) {
+        if (!Array.isArray(detail) || detail.length === 0) {
             return res.status(400).json({ error: 'Detail transaksi tidak valid' });
         }
 
-        // Langkah 1: Mulai transaksi di dalam database
-        const client = await pool.connect();
-        try {
-            await client.query('BEGIN');
+        await client.query('BEGIN');
 
-            // Langkah 2: Insert ke tabel t_transaksi untuk mendapatkan id
-            const queryTransaksi = `
-                INSERT INTO t_transaksi (tanggal, id_customer, keterangan)
-                VALUES ($1, $2, $3)
-                RETURNING id, no_faktur`;
-            
-            const valuesTransaksi = [tanggal, id_customer, keterangan];
-            const resultTransaksi = await client.query(queryTransaksi, valuesTransaksi);
-            const transaksiId = resultTransaksi.rows[0].id;
-            let noFaktur = resultTransaksi.rows[0].no_faktur;
+        const queryTransaksi = `
+            INSERT INTO t_transaksi (tanggal, id_customer, keterangan)
+            VALUES ($1, $2, $3)
+            RETURNING id, no_faktur
+        `;
+        const resultTransaksi = await client.query(queryTransaksi, [tanggal, id_customer, keterangan]);
+        const transaksiId = resultTransaksi.rows[0].id;
+        const noFaktur = `${transaksiId.toString().padStart(5, '0')}`;
 
-            noFaktur = `${transaksiId.toString().padStart(5, '0')}`; // Example format: 00001
-            await client.query('UPDATE t_transaksi SET no_faktur = $1 WHERE id = $2', [noFaktur, transaksiId]);
+        await client.query('UPDATE t_transaksi SET no_faktur = $1 WHERE id = $2', [noFaktur, transaksiId]);
 
-            // Langkah 4: Insert ke tabel t_transaksi_detail dan update stok di m_item
-            for (let i = 0; i < detail.length; i++) {
-                const { id_barang, qty, harga, modal } = detail[i];
-                const subtotal = qty * harga;
+        for (let i = 0; i < detail.length; i++) {
+            const { id_barang, qty, harga, modal } = detail[i];
+            const qtyNum = Number(qty);
+            const hargaNum = Number(harga) || 0;
+            const modalNum = Number(modal) || 0;
+            const subtotal = qtyNum * hargaNum;
 
-                const queryDetail = `
-                    INSERT INTO t_transaksi_detail (no_faktur, id_barang, qty, harga, subtotal, modal)
-                    VALUES ($1, $2, $3, $4, $5, $6)`;
-                const valuesDetail = [noFaktur, id_barang, qty, harga, subtotal, modal];
-                await client.query(queryDetail, valuesDetail);
+            const updatedItem = await client.query(
+                `
+                UPDATE m_item
+                SET stok = stok - $1
+                WHERE id = $2 AND COALESCE(stok, 0) >= $1
+                RETURNING id, nama, stok
+                `,
+                [qtyNum, id_barang]
+            );
 
-                // Update stok di m_item
-                const queryUpdateStok = `
-                    UPDATE m_item
-                    SET stok = stok - $1
-                    WHERE id = $2`;
-                const valuesUpdateStok = [qty, id_barang];
-                await client.query(queryUpdateStok, valuesUpdateStok);
+            if (updatedItem.rows.length === 0) {
+                const stokErr = new Error(`Stok barang ID ${id_barang} tidak mencukupi`);
+                stokErr.statusCode = 400;
+                throw stokErr;
             }
 
-            // Langkah 5: Commit transaksi
-            await client.query('COMMIT');
-            res.status(200).json({ message: 'Transaksi berhasil disimpan', no_faktur: noFaktur });
-        } catch (error) {
-            await client.query('ROLLBACK');
-            console.error('Error during transaction:', error); // Log error detail
-            throw error;
-        } finally {
-            client.release();
+            await client.query(
+                `
+                INSERT INTO t_transaksi_detail (no_faktur, id_barang, qty, harga, subtotal, modal)
+                VALUES ($1, $2, $3, $4, $5, $6)
+                `,
+                [noFaktur, id_barang, qtyNum, hargaNum, subtotal, modalNum]
+            );
         }
+
+        await client.query('COMMIT');
+        return res.status(200).json({ message: 'Transaksi berhasil disimpan', no_faktur: noFaktur });
     } catch (error) {
-        console.error('Error saat menyimpan transaksi:', error); // Log error detail
-        res.status(500).json({ error: 'Gagal menyimpan transaksi' });
+        await client.query('ROLLBACK');
+        if (error.statusCode === 400) {
+            return res.status(400).json({ error: error.message });
+        }
+        console.error('Error saat menyimpan transaksi:', error);
+        return res.status(500).json({ error: 'Gagal menyimpan transaksi' });
+    } finally {
+        client.release();
     }
-}
+};
 
 // transaksi penerimaan
 const trans_receipt = async (req, res) => {
+    const client = await pool.connect();
     try {
         const { tanggal, keterangan, detail, id_supplier } = req.body;
 
-        // Check if detail is defined and is an array
-        if (!Array.isArray(detail)) {
+        if (!Array.isArray(detail) || detail.length === 0) {
             return res.status(400).json({ error: 'Detail transaksi tidak valid' });
         }
 
-        const client = await pool.connect();
-        try {
-            await client.query('BEGIN');
+        await client.query('BEGIN');
 
-            const queryTransaksi = `
-                INSERT INTO t_trans_receipt (tanggal, keterangan, id_supplier)
+        const queryTransaksi = `
+            INSERT INTO t_trans_receipt (tanggal, keterangan, id_supplier)
+            VALUES ($1, $2, $3)
+            RETURNING id, no_receipt
+        `;
+        const resultTransaksi = await client.query(queryTransaksi, [tanggal, keterangan, id_supplier]);
+        const transaksiId = resultTransaksi.rows[0].id;
+        const noReceipt = `${transaksiId.toString().padStart(5, '0')}`;
+
+        await client.query('UPDATE t_trans_receipt SET no_receipt = $1 WHERE id = $2', [noReceipt, transaksiId]);
+
+        for (let i = 0; i < detail.length; i++) {
+            const { id_item, qty } = detail[i];
+            const qtyNum = Number(qty);
+
+            await client.query(
+                `
+                INSERT INTO t_trans_receipt_detail (id_receipt, id_item, qty)
                 VALUES ($1, $2, $3)
-                RETURNING id, no_receipt`;
-            
-            const valuesTransaksi = [tanggal, keterangan, id_supplier];
-            const resultTransaksi = await client.query(queryTransaksi, valuesTransaksi);
-            const transaksiId = resultTransaksi.rows[0].id;
-            let noReceipt = resultTransaksi.rows[0].no_receipt;
+                `,
+                [noReceipt, id_item, qtyNum]
+            );
 
-            noReceipt = `${transaksiId.toString().padStart(5, '0')}`;
-            await client.query('UPDATE t_trans_receipt SET no_receipt = $1 WHERE id = $2', [noReceipt, transaksiId]);
-
-            for (let i = 0; i < detail.length; i++) {
-                const { id_item, qty } = detail[i];
-                
-                const queryDetail = `
-                    INSERT INTO t_trans_receipt_detail (id_receipt, id_item, qty)
-                    VALUES ($1, $2, $3)`;
-                const valuesDetail = [noReceipt, id_item, qty];
-                await client.query(queryDetail, valuesDetail);
-
-                // Update stok di m_item
-                const queryUpdateStok = `
-                    UPDATE m_item
-                    SET stok = stok + $1
-                    WHERE id = $2`;
-                const valuesUpdateStok = [qty, id_item];
-                await client.query(queryUpdateStok, valuesUpdateStok);
-            }
-
-            await client.query('COMMIT');
-            res.status(200).json({ message: 'Transaksi berhasil disimpan',no_receipt: noReceipt });
-        } catch (error) {
-            await client.query('ROLLBACK');
-            throw error;
-        } finally {
-            client.release();
+            await client.query(
+                `
+                UPDATE m_item
+                SET stok = stok + $1
+                WHERE id = $2
+                `,
+                [qtyNum, id_item]
+            );
         }
+
+        await client.query('COMMIT');
+        return res.status(200).json({ message: 'Transaksi berhasil disimpan', no_receipt: noReceipt });
     } catch (error) {
+        await client.query('ROLLBACK');
         console.error('Error saat menyimpan transaksi:', error);
-        res.status(500).json({ error: 'Gagal menyimpan transaksi' });
+        return res.status(500).json({ error: 'Gagal menyimpan transaksi' });
+    } finally {
+        client.release();
     }
-}
+};
 
 // transaksi retur dari penerimaan
 const t_retur_receipt = async (req, res) => {
+    const client = await pool.connect();
     try {
         const { tanggal, id_supplier, keterangan, detail } = req.body;
 
-        // cek jika detail ditemukan dan berupa araay
-        if (!Array.isArray(detail)) {
-            return res.status(400).json({ error: 'Detail retur receipt tidak valid '});
-
+        if (!Array.isArray(detail) || detail.length === 0) {
+            return res.status(400).json({ error: 'Detail retur receipt tidak valid' });
         }
 
-        const client = await pool.connect();
-        try {
-            await client.query('BEGIN');
+        await client.query('BEGIN');
 
-            const queryTransaksi = `
-                INSERT INTO t_retur_receipt (tanggal, id_supplier, keterangan)
+        const queryTransaksi = `
+            INSERT INTO t_retur_receipt (tanggal, id_supplier, keterangan)
+            VALUES ($1, $2, $3)
+            RETURNING id, no_retur
+        `;
+        const resultTransaksi = await client.query(queryTransaksi, [tanggal, id_supplier, keterangan]);
+        const transaksiId = resultTransaksi.rows[0].id;
+        const noReturReceipt = `${transaksiId.toString().padStart(5, '0')}`;
+
+        await client.query('UPDATE t_retur_receipt SET no_retur = $1 WHERE id = $2', [noReturReceipt, transaksiId]);
+
+        for (let i = 0; i < detail.length; i++) {
+            const { id_item, qty } = detail[i];
+            const qtyNum = Number(qty);
+
+            const updatedItem = await client.query(
+                `
+                UPDATE m_item
+                SET stok = stok - $1
+                WHERE id = $2 AND COALESCE(stok, 0) >= $1
+                RETURNING id
+                `,
+                [qtyNum, id_item]
+            );
+
+            if (updatedItem.rows.length === 0) {
+                const stokErr = new Error(`Stok barang ID ${id_item} tidak mencukupi untuk retur`);
+                stokErr.statusCode = 400;
+                throw stokErr;
+            }
+
+            await client.query(
+                `
+                INSERT INTO t_retur_receipt_detail (id_retur_receipt, id_item, qty)
                 VALUES ($1, $2, $3)
-                RETURNING id, no_retur`;
-            
-                const valuesTransaksi = [tanggal, id_supplier, keterangan];
-                const resultTransaksi = await client.query(queryTransaksi, valuesTransaksi);
-                const transaksiId = resultTransaksi.rows[0].id;
-                let no_returReceipt = resultTransaksi.rows[0].no_retur;
-
-                no_returReceipt = `${transaksiId.toString().padStart(5, '0')}`; // Example format: 00001
-                await client.query('UPDATE t_retur_receipt SET no_retur = $1 WHERE id = $2', [no_returReceipt, transaksiId]);
-
-                for (let i = 0; i< detail.length; i++) {
-                    const { id_item,qty } = detail[i];
-
-                    const queryDetail = `
-                        INSERT INTO t_retur_receipt_detail (id_retur_receipt, id_item, qty)
-                        VALUES ($1, $2, $3)`;
-                    
-                        const valuesDetail = [no_returReceipt, id_item, qty];
-                        await client.query(queryDetail, valuesDetail);
-
-                        const queryUpdateStok = `
-                            UPDATE m_item
-                            SET stok = stok - $1
-                            WHERE id = $2`;
-                        const valuesUpdateStok = [qty, id_item];
-                        await client.query(queryUpdateStok, valuesUpdateStok);
-                }
-
-                await client.query('COMMIT');
-                res.status(200).json({ message: 'Transaksi Retur berhasil disimpan', no_retur : no_returReceipt});
-        } catch (error) {
-            await client.query('ROLLBACK');
-            throw error;
-        } finally {
-            client.release();
+                `,
+                [noReturReceipt, id_item, qtyNum]
+            );
         }
-    }   catch (error) {
-        console.log('Error saat menyimpan transaksi retur:', error);
-        res.status(500).json({ error: 'Gagal menyimpan transaksi'})
 
+        await client.query('COMMIT');
+        return res.status(200).json({ message: 'Transaksi Retur berhasil disimpan', no_retur: noReturReceipt });
+    } catch (error) {
+        await client.query('ROLLBACK');
+        if (error.statusCode === 400) {
+            return res.status(400).json({ error: error.message });
+        }
+        console.error('Error saat menyimpan transaksi retur:', error);
+        return res.status(500).json({ error: 'Gagal menyimpan transaksi' });
+    } finally {
+        client.release();
     }
-}
+};
 
 // transaksi retur dari penjualan / customer
 const t_retur_sales = async (req, res) => {
+    const client = await pool.connect();
     try {
         const { tanggal, id_customer, keterangan, detail } = req.body;
 
-        // cek jika detail ditemukan dan berupa araay
-        if (!Array.isArray(detail)) {
-            return res.status(400).json({ error: 'Detail retur sales tidak valid '});
-
+        if (!Array.isArray(detail) || detail.length === 0) {
+            return res.status(400).json({ error: 'Detail retur sales tidak valid' });
         }
 
-        const client = await pool.connect();
-        try {
-            await client.query('BEGIN');
+        await client.query('BEGIN');
 
-            const queryTransaksi = `
-                INSERT INTO t_retur_sales (tanggal, id_customer, keterangan)
+        const queryTransaksi = `
+            INSERT INTO t_retur_sales (tanggal, id_customer, keterangan)
+            VALUES ($1, $2, $3)
+            RETURNING id, no_retur
+        `;
+        const resultTransaksi = await client.query(queryTransaksi, [tanggal, id_customer, keterangan]);
+        const transaksiId = resultTransaksi.rows[0].id;
+        const noReturSales = `${transaksiId.toString().padStart(5, '0')}`;
+
+        await client.query('UPDATE t_retur_sales SET no_retur = $1 WHERE id = $2', [noReturSales, transaksiId]);
+
+        for (let i = 0; i < detail.length; i++) {
+            const { id_item, qty } = detail[i];
+            const qtyNum = Number(qty);
+
+            await client.query(
+                `
+                INSERT INTO t_retur_sales_detail (id_retur_sales, id_item, qty)
                 VALUES ($1, $2, $3)
-                RETURNING id, no_retur`;
-            
-                const valuesTransaksi = [tanggal, id_customer, keterangan];
-                const resultTransaksi = await client.query(queryTransaksi, valuesTransaksi);
-                const transaksiId = resultTransaksi.rows[0].id;
-                let no_returSales = resultTransaksi.rows[0].no_retur;
+                `,
+                [noReturSales, id_item, qtyNum]
+            );
 
-                no_returSales = `${transaksiId.toString().padStart(5, '0')}`; // Example format: 00001
-                await client.query('UPDATE t_retur_sales SET no_retur = $1 WHERE id = $2', [no_returSales, transaksiId]);
-
-                for (let i = 0; i< detail.length; i++) {
-                    const { id_item,qty } = detail[i];
-
-                    const queryDetail = `
-                        INSERT INTO t_retur_sales_detail (id_retur_sales, id_item, qty)
-                        VALUES ($1, $2, $3)`;
-                    
-                        const valuesDetail = [no_returSales, id_item, qty];
-                        await client.query(queryDetail, valuesDetail);
-
-                        const queryUpdateStok = `
-                            UPDATE m_item
-                            SET stok = stok + $1
-                            WHERE id = $2`;
-                        const valuesUpdateStok = [qty, id_item];
-                        await client.query(queryUpdateStok, valuesUpdateStok);
-                }
-
-                await client.query('COMMIT');
-                res.status(200).json({ message: 'Transaksi Retur berhasil disimpan', no_retur : no_returSales});
-        } catch (error) {
-            await client.query('ROLLBACK');
-            throw error;
-        } finally {
-            client.release();
+            await client.query(
+                `
+                UPDATE m_item
+                SET stok = stok + $1
+                WHERE id = $2
+                `,
+                [qtyNum, id_item]
+            );
         }
-    }   catch (error) {
-        console.log('Error saat menyimpan transaksi retur:', error);
-        res.status(500).json({ error: 'Gagal menyimpan transaksi'})
 
+        await client.query('COMMIT');
+        return res.status(200).json({ message: 'Transaksi Retur berhasil disimpan', no_retur: noReturSales });
+    } catch (error) {
+        await client.query('ROLLBACK');
+        console.error('Error saat menyimpan transaksi retur:', error);
+        return res.status(500).json({ error: 'Gagal menyimpan transaksi' });
+    } finally {
+        client.release();
     }
-}
+};
 
-// report 
+// report
 const get_report_transaksi = (request, response) => {
     pool.query(pgqueri.get_report_transaksi, (err, result) => {
-        if(err){
-            console.log(err);
-            response.status(500).json({message: 'Internal Server Error'});
+        if (err) {
+            console.error(err);
+            return response.status(500).json({ message: 'Internal Server Error' });
         }
-        response.status(200).json(result.rows);
+        return response.status(200).json(result.rows);
     });
 };
 
 const get_report_trans_receipt = (request, response) => {
     pool.query(pgqueri.get_report_trans_receipt, (err, result) => {
-        if(err){
-            console.log(err);
-            response.status(500).json({message: 'Internal Server Error'});
+        if (err) {
+            console.error(err);
+            return response.status(500).json({ message: 'Internal Server Error' });
         }
-        response.status(200).json(result.rows);
+        return response.status(200).json(result.rows);
     });
 };
 
 const get_report_returSupplier = (request, response) => {
     pool.query(pgqueri.get_report_returSuppllier, (err, result) => {
-        if(err){
-            console.log(err);
-            response.status(500).json({message: 'Internal Server Error'});
+        if (err) {
+            console.error(err);
+            return response.status(500).json({ message: 'Internal Server Error' });
         }
-        response.status(200).json(result.rows);
+        return response.status(200).json(result.rows);
     });
 };
 
 const get_report_returCustomer = (request, response) => {
     pool.query(pgqueri.get_report_returCustomer, (err, result) => {
-        if(err){
-            console.log(err);
-            response.status(500).json({message: 'Internal Server Error'});
+        if (err) {
+            console.error(err);
+            return response.status(500).json({ message: 'Internal Server Error' });
         }
-        response.status(200).json(result.rows);
+        return response.status(200).json(result.rows);
     });
 };
 
@@ -850,7 +854,7 @@ const get_riwayat_item = async (request, response) => {
 
     try {
         const itemResult = await pool.query(
-            `SELECT id, kode, nama, stok, modal, hpp FROM m_item WHERE id = $1`,
+            'SELECT id, kode, nama, stok, modal, hpp FROM m_item WHERE id = $1',
             [id]
         );
 
@@ -889,6 +893,10 @@ const get_stock_movement = async (request, response) => {
         const itemId = id_item ? parseInt(id_item, 10) : null;
         if (id_item && Number.isNaN(itemId)) {
             return response.status(400).json({ message: 'ID item tidak valid' });
+        }
+
+        if (dateFrom && dateTo && String(dateFrom) > String(dateTo)) {
+            return response.status(400).json({ message: 'Tanggal awal tidak boleh melebihi tanggal akhir' });
         }
 
         const pageNum = Math.max(1, parseInt(page, 10) || 1);
@@ -944,14 +952,13 @@ const get_stock_movement = async (request, response) => {
                 saldoAwal = (Number(first.sisa_stok) || 0) - deltaFirst;
             } else {
                 const itemRes = await pool.query(
-                    `SELECT COALESCE(stok, 0)::bigint AS stok FROM m_item WHERE id = $1`,
+                    'SELECT COALESCE(stok, 0)::bigint AS stok FROM m_item WHERE id = $1',
                     [itemId]
                 );
                 saldoAwal = itemRes.rows.length > 0 ? Number(itemRes.rows[0].stok) || 0 : 0;
             }
         }
 
-        // Bersihkan properti total_rows dari tiap item row agar payload rapi
         const cleanData = rows.map(({ total_rows, ...rest }) => rest);
 
         return response.status(200).json({
@@ -968,7 +975,6 @@ const get_stock_movement = async (request, response) => {
         return response.status(500).json({ message: 'Internal Server Error' });
     }
 };
-
 
 module.exports = {
     get_m_customer,
@@ -1009,5 +1015,5 @@ module.exports = {
     get_report_returCustomer,
     get_item_min5,
     get_riwayat_item,
-    get_stock_movement
+    get_stock_movement,
 };

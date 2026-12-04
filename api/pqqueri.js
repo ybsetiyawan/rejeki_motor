@@ -13,104 +13,105 @@ const get_all_user = `
 
 const get_report_transaksi = `
     SELECT 
-    t.no_faktur AS nomor_faktur,
-    t.tanggal AS tanggal,
-    mc.kode AS kode_customer,
-    mc.nama AS nama_customer,
-    mi.kode AS kode_item,
-    mi.nama AS nama_item,
-    td.qty AS qty_item,
-    ms.nama AS uom,
-	mj.nama AS jenis_item,
-    td.harga AS hpp,
-    td.modal AS modal,
-    td.subtotal AS total
+        t.no_faktur AS nomor_faktur,
+        t.tanggal AS tanggal,
+        mc.kode AS kode_customer,
+        mc.nama AS nama_customer,
+        mi.kode AS kode_item,
+        mi.nama AS nama_item,
+        td.qty AS qty_item,
+        ms.nama AS uom,
+        mj.nama AS jenis_item,
+        td.harga AS hpp,
+        td.modal AS modal,
+        td.subtotal AS total
     FROM 
-    t_transaksi t
+        t_transaksi t
     JOIN 
-    t_transaksi_detail td ON t.id = td.no_faktur
+        t_transaksi_detail td ON t.id = td.no_faktur
     JOIN 
-    m_customer mc ON t.id_customer = mc.id
+        m_customer mc ON t.id_customer = mc.id
     JOIN 
-    m_item mi ON td.id_barang = mi.id
+        m_item mi ON td.id_barang = mi.id
     JOIN 
-    m_satuan ms ON mi.id_satuan = ms.id
-	JOIN m_jenis_item mj ON mi.id_jenis_item = mj.id
+        m_satuan ms ON mi.id_satuan = ms.id
+    JOIN 
+        m_jenis_item mj ON mi.id_jenis_item = mj.id
     ORDER BY 
-    t.tanggal DESC;
+        t.tanggal DESC;
 `;
 
 const get_report_trans_receipt = `
     SELECT
-    tr.no_receipt AS no_receipt,
-    tr.tanggal AS tanggal,
-    ms.kode AS kode_supplier,
-    ms.nama AS nama_supplier,
-    mi.kode AS kode_item,
-    mi.nama AS nama_item,
-    trd.qty AS qty_item,
-    msatuan.nama AS uom
+        tr.no_receipt AS no_receipt,
+        tr.tanggal AS tanggal,
+        ms.kode AS kode_supplier,
+        ms.nama AS nama_supplier,
+        mi.kode AS kode_item,
+        mi.nama AS nama_item,
+        trd.qty AS qty_item,
+        msatuan.nama AS uom
     FROM
-    t_trans_receipt tr
+        t_trans_receipt tr
     JOIN
-    t_trans_receipt_detail trd ON tr.id = trd.id_receipt
+        t_trans_receipt_detail trd ON tr.id = trd.id_receipt
     JOIN
-    m_supplier ms ON tr.id_supplier = ms.id
+        m_supplier ms ON tr.id_supplier = ms.id
     JOIN
-    m_item mi ON trd.id_item = mi.id
+        m_item mi ON trd.id_item = mi.id
     JOIN
-    m_satuan msatuan ON mi.id_satuan = msatuan.id
+        m_satuan msatuan ON mi.id_satuan = msatuan.id
     ORDER BY
-    tr.tanggal DESC;
+        tr.tanggal DESC;
 `;
 
 const get_report_returSuppllier = `
-SELECT
-    tr.no_retur AS no_retur,
-    tr.tanggal AS tanggal,
-    ms.kode AS kode_supplier,
-    ms.nama AS nama_supplier,
-    mi.kode AS kode_item,
-    mi.nama AS nama_item,
-    trd.qty AS qty_item,
-    msatuan.nama AS uom
+    SELECT
+        tr.no_retur AS no_retur,
+        tr.tanggal AS tanggal,
+        ms.kode AS kode_supplier,
+        ms.nama AS nama_supplier,
+        mi.kode AS kode_item,
+        mi.nama AS nama_item,
+        trd.qty AS qty_item,
+        msatuan.nama AS uom
     FROM
-    t_retur_receipt tr
+        t_retur_receipt tr
     JOIN
-    t_retur_receipt_detail trd ON tr.id = trd.id_retur_receipt
+        t_retur_receipt_detail trd ON tr.id = trd.id_retur_receipt
     JOIN
-    m_supplier ms ON tr.id_supplier = ms.id
+        m_supplier ms ON tr.id_supplier = ms.id
     JOIN
-    m_item mi ON trd.id_item = mi.id
+        m_item mi ON trd.id_item = mi.id
     JOIN
-    m_satuan msatuan ON mi.id_satuan = msatuan.id
+        m_satuan msatuan ON mi.id_satuan = msatuan.id
     ORDER BY
-    tr.tanggal DESC;
-    `;
+        tr.tanggal DESC;
+`;
 
 const get_report_returCustomer = `
-SELECT
-    tr.no_retur AS no_retur,
-    tr.tanggal AS tanggal,
-    ms.kode AS kode_customer,
-    ms.nama AS nama_customer,
-    mi.kode AS kode_item,
-    mi.nama AS nama_item,
-    trd.qty AS qty_item,
-    msatuan.nama AS uom
+    SELECT
+        tr.no_retur AS no_retur,
+        tr.tanggal AS tanggal,
+        ms.kode AS kode_customer,
+        ms.nama AS nama_customer,
+        mi.kode AS kode_item,
+        mi.nama AS nama_item,
+        trd.qty AS qty_item,
+        msatuan.nama AS uom
     FROM
-    t_retur_sales tr
+        t_retur_sales tr
     JOIN
-    t_retur_sales_detail trd ON tr.id = trd.id_retur_sales
+        t_retur_sales_detail trd ON tr.id = trd.id_retur_sales
     JOIN
-    m_customer ms ON tr.id_customer = ms.id
+        m_customer ms ON tr.id_customer = ms.id
     JOIN
-    m_item mi ON trd.id_item = mi.id
+        m_item mi ON trd.id_item = mi.id
     JOIN
-    m_satuan msatuan ON mi.id_satuan = msatuan.id
+        m_satuan msatuan ON mi.id_satuan = msatuan.id
     ORDER BY
-    tr.tanggal DESC;
-    `;
+        tr.tanggal DESC;
+`;
 
 const inout_item = `
     -- Tampilkan aliran masuk barang
@@ -140,18 +141,17 @@ const inout_item = `
     JOIN m_item i ON d.id_barang = i.id
 
     ORDER BY tanggal, id_barang;
-
 `;
 
 const get_item_min5 = `
     SELECT 
-    i.id AS item_id,
-    i.kode,
-    i.nama,
-    i.stok,
-    s.nama AS satuan_nama,
-    j.nama AS jenis_item_nama,
-    j.kode AS jenis_item_kode
+        i.id AS item_id,
+        i.kode,
+        i.nama,
+        i.stok,
+        s.nama AS satuan_nama,
+        j.nama AS jenis_item_nama,
+        j.kode AS jenis_item_kode
     FROM 
         m_item i
     JOIN 
@@ -163,6 +163,7 @@ const get_item_min5 = `
     ORDER BY 
         i.stok DESC
 `;
+
 const get_riwayat_keluar_item = `
     SELECT
         td.id,
@@ -362,13 +363,24 @@ const get_stock_movement_base = `
     LEFT JOIN m_satuan s ON s.id = i.id_satuan
 `;
 
-const get_stock_movement = `
-    SELECT *
-    FROM (${get_stock_movement_base}) sm
+const buildStockMovementWhereClause = (searchParamIndex = 5) => `
     WHERE ($1::integer IS NULL OR sm.id_item = $1)
       AND ($2::varchar IS NULL OR $2 = '' OR $2 = 'ALL' OR sm.jenis_mutasi = $2)
       AND ($3::timestamp IS NULL OR sm.tgl_transaksi >= $3)
       AND ($4::timestamp IS NULL OR sm.tgl_transaksi <= $4)
+      AND (
+          $${searchParamIndex}::varchar IS NULL OR $${searchParamIndex} = '' OR
+          sm.no_dokumen ILIKE ('%' || $${searchParamIndex} || '%') OR
+          sm.kode_item ILIKE ('%' || $${searchParamIndex} || '%') OR
+          sm.nama_item ILIKE ('%' || $${searchParamIndex} || '%') OR
+          sm.jenis_mutasi ILIKE ('%' || $${searchParamIndex} || '%')
+      )
+`;
+
+const get_stock_movement = `
+    SELECT *
+    FROM (${get_stock_movement_base}) sm
+    ${buildStockMovementWhereClause(5)}
     ORDER BY sm.tgl_transaksi ASC, sm.prioritas_jenis ASC, sm.detail_id ASC
 `;
 
@@ -376,17 +388,7 @@ const get_stock_movement_paged = `
     WITH filtered AS (
         SELECT *
         FROM (${get_stock_movement_base}) sm
-        WHERE ($1::integer IS NULL OR sm.id_item = $1)
-          AND ($2::varchar IS NULL OR $2 = '' OR $2 = 'ALL' OR sm.jenis_mutasi = $2)
-          AND ($3::timestamp IS NULL OR sm.tgl_transaksi >= $3)
-          AND ($4::timestamp IS NULL OR sm.tgl_transaksi <= $4)
-          AND (
-              $7::varchar IS NULL OR $7 = '' OR
-              sm.no_dokumen ILIKE ('%' || $7 || '%') OR
-              sm.kode_item ILIKE ('%' || $7 || '%') OR
-              sm.nama_item ILIKE ('%' || $7 || '%') OR
-              sm.jenis_mutasi ILIKE ('%' || $7 || '%')
-          )
+        ${buildStockMovementWhereClause(7)}
     )
     SELECT
         f.*,
@@ -401,32 +403,21 @@ const get_stock_movement_summary = `
         COALESCE(SUM(sm.qty_masuk), 0)::bigint AS total_masuk,
         COALESCE(SUM(sm.qty_keluar), 0)::bigint AS total_keluar
     FROM (${get_stock_movement_base}) sm
-    WHERE ($1::integer IS NULL OR sm.id_item = $1)
-      AND ($2::varchar IS NULL OR $2 = '' OR $2 = 'ALL' OR sm.jenis_mutasi = $2)
-      AND ($3::timestamp IS NULL OR sm.tgl_transaksi >= $3)
-      AND ($4::timestamp IS NULL OR sm.tgl_transaksi <= $4)
-      AND (
-          $5::varchar IS NULL OR $5 = '' OR
-          sm.no_dokumen ILIKE ('%' || $5 || '%') OR
-          sm.kode_item ILIKE ('%' || $5 || '%') OR
-          sm.nama_item ILIKE ('%' || $5 || '%') OR
-          sm.jenis_mutasi ILIKE ('%' || $5 || '%')
-      )
+    ${buildStockMovementWhereClause(5)}
 `;
 
-
 module.exports = {
-    // get_all_m_item,
     get_all_user,
     get_report_transaksi,
     get_report_trans_receipt,
     get_report_returSuppllier,
     get_report_returCustomer,
+    inout_item,
     get_item_min5,
     get_riwayat_keluar_item,
     get_riwayat_masuk_item,
     get_stock_movement,
     get_stock_movement_base,
     get_stock_movement_paged,
-    get_stock_movement_summary
+    get_stock_movement_summary,
 };

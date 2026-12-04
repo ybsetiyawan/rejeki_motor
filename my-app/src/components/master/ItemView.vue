@@ -350,6 +350,7 @@
 <script>
 import api from '../../services/api';
 import { formatHarga, isUnique, toUpperCase, toUpperCaseFields } from '../../mixins/FilterMixin';
+import { notifySuccess, notifyError, notifyWarning, confirmAction } from '../../utils/swal';
 
 export default {
   name: 'ItemView',
@@ -448,17 +449,17 @@ export default {
 
     addItem() {
       if (!this.newItem.nama || !this.newItem.hpp || !this.newItem.modal) {
-        alert('Ada data yang kosong, Silahkan isi data dengan benar');
+        notifyWarning('Data Belum Lengkap', 'Ada data yang kosong, silakan isi data dengan benar.');
         return;
       }
       this.newItem.nama = this.newItem.nama.toUpperCase();
       if (!isUnique(this.items, 'kode', this.newItem.kode)) {
-        alert('kode sudah digunakan, Silahkan gunakan lain');
+        notifyWarning('Kode Sudah Digunakan', 'Kode item sudah digunakan, silakan gunakan kode lain.');
         return;
       }
       toUpperCaseFields(this.newItem, ['kode']);
       if (!isUnique(this.items, 'kode', this.newItem.kode)) {
-        alert('kode Item sudah digunakan, Silahkan gunakan lain');
+        notifyWarning('Kode Sudah Digunakan', 'Kode item sudah digunakan, silakan gunakan kode lain.');
         return;
       }
 
@@ -474,12 +475,11 @@ export default {
           this.items.push(response.data);
           this.newItem = {};
           this.dialog = false;
-          alert('Data berhasil ditambahkan');
+          notifySuccess('Data berhasil ditambahkan');
           this.loadItems();
         })
         .catch(error => {
-          console.error('Error adding item:', error);
-          alert('Terjadi kesalahan saat menambah item.');
+          notifyError('Terjadi kesalahan saat menambah item.', error);
         });
     },
 
@@ -504,7 +504,7 @@ export default {
     updateItem() {
       if (!this.newItem.nama || !this.newItem.hpp || !this.newItem.modal
         || !this.newItem.jenis_item_id || !this.newItem.satuan_id) {
-        alert('Ada data yang kosong, Silahkan isi data dengan benar');
+        notifyWarning('Data Belum Lengkap', 'Ada data yang kosong, silakan isi data dengan benar');
         return;
       }
 
@@ -526,19 +526,18 @@ export default {
           }
           this.newItem = {};
           this.dialog = false;
-          alert('Data berhasil diperbarui');
+          notifySuccess('Data berhasil diperbarui');
           this.loadItems();
         })
         .catch(error => {
-          console.error('Error updating item:', error);
-          alert('Terjadi kesalahan saat memperbarui item.');
+          notifyError('Gagal Memperbarui Data', 'Terjadi kesalahan saat memperbarui data item.', error);
         });
     },
 
     addOrUpdateItem() {
       if (!this.isValidInteger(Number(this.newItem.hpp))
         || !this.isValidInteger(Number(this.newItem.modal))) {
-        alert('HPP dan Modal harus berupa angka bulat.');
+        notifyWarning('Data Tidak Valid', 'HPP dan Modal harus berupa angka bulat.');
         return;
       }
 
@@ -549,18 +548,18 @@ export default {
       }
     },
 
-    deleteItem(id) {
-      if (confirm('Apakah Anda yakin ingin menghapus item ini?')) {
+    async deleteItem(id) {
+      const ok = await confirmAction({
+      });
+      if (!ok) return;
         api.delete(`/m_item/${id}`)
           .then(() => {
             this.items = this.items.filter(item => item.id !== id);
-            alert('Data berhasil dihapus');
+            notifySuccess('Data berhasil dihapus');
           })
           .catch(error => {
-            console.error('Error deleting item:', error);
-            alert('Data Item Tidak Bisa Dihapus: ' + error.message);
+            notifyError('Data Item Tidak Bisa Dihapus: ' + error.message);
           });
-      }
     },
 
     isUnique(kode) {
@@ -581,7 +580,7 @@ export default {
       this.currentPage = 1;
       this.loadItems().then(() => {
         if (this.items.length === 0) {
-          alert('Tidak ada item yang ditemukan.');
+          notifyWarning('Tidak Ada Item', 'Tidak ada item yang ditemukan.');
         }
       });
     },
