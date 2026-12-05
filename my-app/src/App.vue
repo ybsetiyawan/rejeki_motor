@@ -106,7 +106,7 @@
             <v-list-group
               v-else
               :key="'group-' + menu.title"
-              :value="true"
+              :value="false"
               active-class="rm-group-active"
               class="mb-1 rm-group-block"
             >
