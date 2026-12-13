@@ -1,4 +1,4 @@
-const DEFAULT_WINDOW_MS = 15 * 60 * 1000; // 15 menit
+const DEFAULT_WINDOW_MS = 5 * 60 * 1000; // 5 menit
 const DEFAULT_MAX_ATTEMPTS = 10;
 
 /**
