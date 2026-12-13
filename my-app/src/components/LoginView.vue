@@ -141,7 +141,7 @@
                 <span class="d-flex align-center font-weight-medium grey--text text--darken-1">
               <span class="grey--text mr-1">Crafted by</span>
                   <v-icon x-small color="red darken-2" class="mr-1">mdi-laptop</v-icon>
-                  ybsetiyawan
+                  {{ craftedBy }}
                 </span>
               </div>
             </v-col>
@@ -163,6 +163,7 @@ export default {
   data() {
     return {
       appVersion: packageInfo.version,
+      craftedBy: packageInfo.crafted,
       valid: true,
       loading: false,
       showPassword: false,

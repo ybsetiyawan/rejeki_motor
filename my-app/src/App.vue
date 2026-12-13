@@ -244,7 +244,7 @@
             <span class="d-flex align-center rm-crafted-anim">
               <span class="grey--text mr-1">Crafted by</span>
               <v-icon x-small color="red darken-2" class="mr-1 rm-key-icon">mdi-laptop</v-icon>
-              <span class="font-weight-bold red--text text--darken-3">ybsetiyawan</span>
+              <span class="font-weight-bold red--text text--darken-3">{{ craftedBy }}</span>
             </span>
           </div>
         </div>
@@ -320,6 +320,7 @@ export default {
     ],
     appVersion: packageInfo.version,
     lastUpdated: packageInfo.lastUpdated,
+    craftedBy: packageInfo.crafted,
   }),
 
   computed: {
